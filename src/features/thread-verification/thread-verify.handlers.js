@@ -196,7 +196,7 @@ export async function handleStartVideoVerifyButton(interaction) {
         return;
       }
     }
-  } catch (_) {}
+  } catch (_) { }
 
   // Allocate auto-incrementing Case Number (e.g. #0001) and create private thread
   const { caseNumber, caseCode } = threadVerifyStore.allocateNextCaseNumber();
@@ -1162,7 +1162,7 @@ export function handleUploadVerifyVideoApi(req, res) {
       if (receivedBytes > MAX_UPLOAD_BYTES && !aborted) {
         aborted = true;
         writeStream.destroy();
-        fs.unlink(destPath, () => {});
+        fs.unlink(destPath, () => { });
         res.status(413).json({
           error: 'Video file exceeds 50 MB limit. Please compress the clip or use a Video URL.'
         });
@@ -1180,7 +1180,7 @@ export function handleUploadVerifyVideoApi(req, res) {
       if (prevConfig.userVerifyUploadedVideo) {
         const oldDisk = resolveUploadedVideoDiskPath(prevConfig.userVerifyUploadedVideo);
         if (oldDisk && oldDisk !== destPath) {
-          fs.unlink(oldDisk, () => {});
+          fs.unlink(oldDisk, () => { });
         }
       }
 
@@ -1200,7 +1200,7 @@ export function handleUploadVerifyVideoApi(req, res) {
     writeStream.on('error', (err) => {
       if (aborted) return;
       aborted = true;
-      fs.unlink(destPath, () => {});
+      fs.unlink(destPath, () => { });
       res.status(500).json({ error: `Failed to write video file: ${err.message}` });
     });
   } catch (err) {
@@ -1217,7 +1217,7 @@ export function handleDeleteVerifyVideoApi(req, res) {
     if (config.userVerifyUploadedVideo) {
       const oldDisk = resolveUploadedVideoDiskPath(config.userVerifyUploadedVideo);
       if (oldDisk) {
-        fs.unlink(oldDisk, () => {});
+        fs.unlink(oldDisk, () => { });
       }
     }
     const updatedConfig = configStore.save({ userVerifyUploadedVideo: '' });
