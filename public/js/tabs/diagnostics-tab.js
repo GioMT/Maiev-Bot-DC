@@ -49,6 +49,27 @@ export function renderDiagnostics(data) {
     'Action Required: Enable "Create Private Threads", "Send Messages in Threads", and "Manage Threads" on Maiev.'
   );
 
+  setDiag(
+    'diag-moderate-members',
+    perms.hasModerateMembers !== false,
+    'Healthy: Bot can timeout (mute) and unmute members from the Server Roster.',
+    'Action Required: Enable "Moderate Members" on Maiev in Discord Server Settings > Roles.'
+  );
+
+  setDiag(
+    'diag-kick-members',
+    perms.hasKickMembers !== false,
+    'Healthy: Bot can kick members from the Server Roster.',
+    'Action Required: Enable "Kick Members" on Maiev in Discord Server Settings > Roles.'
+  );
+
+  setDiag(
+    'diag-ban-members',
+    perms.hasBanMembers !== false,
+    'Healthy: Bot can ban and unban members from the Server Roster.',
+    'Action Required: Enable "Ban Members" on Maiev in Discord Server Settings > Roles.'
+  );
+
   const hierEl = document.getElementById('diag-hierarchy');
   if (hierEl) {
     const statusSpan = hierEl.querySelector('.diag-status');
@@ -102,27 +123,5 @@ export function setupDiagnosticsTabListeners(onRefreshServerState) {
     onRefreshServerState();
     showToast('Permissions & diagnostic status refreshed!', 'success');
   });
-
-  document.getElementById('btn-refresh-roster')?.addEventListener('click', () => {
-    fetchMembers();
-    showToast('Server member roster refreshed!', 'success');
-  });
-
-  const memberSearch = document.getElementById('member-search-input');
-  if (memberSearch) {
-    memberSearch.addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      if (!q) {
-        renderMembersTable(state.cachedMembers);
-        return;
-      }
-      const filtered = state.cachedMembers.filter(m =>
-        (m.username && m.username.toLowerCase().includes(q)) ||
-        (m.nickname && m.nickname.toLowerCase().includes(q)) ||
-        (m.roles && m.roles.some(r => r.toLowerCase().includes(q)))
-      );
-      renderMembersTable(filtered);
-    });
-  }
 }
 

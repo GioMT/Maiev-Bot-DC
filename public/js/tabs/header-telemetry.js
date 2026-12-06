@@ -9,6 +9,7 @@ import { updateNationalityPreview } from './reaction-roles-tab.js?v=7.6';
 import { renderBossTimerChannelDropdowns, updateBossTimerPreview } from './boss-timer-tab.js?v=7.6';
 import { renderAlertsChannelAndRoleDropdowns, updateAlertsPreview } from './alerts-tab.js?v=7.6';
 import { renderAnnouncerDropdowns } from './announcer-tab.js?v=7.6';
+import { renderModerationDropdowns } from './moderation-tab.js?v=8.0';
 
 const MODULE_TITLES = {
   'tab-modules-hub': 'All Modules',
@@ -21,7 +22,8 @@ const MODULE_TITLES = {
   'tab-alerts': 'Scheduled Alerts',
   'tab-announcer': 'Send Message',
   'tab-health': 'Diagnostics',
-  'tab-roster': 'Server Roster'
+  'tab-roster': 'Server Roster',
+  'tab-moderation': 'Warnings & Moderation'
 };
 
 export function setupTabs() {

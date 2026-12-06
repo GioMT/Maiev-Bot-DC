@@ -17,6 +17,13 @@ export function loadFeatures(features, context) {
       }
     }
 
+    // 2b. Register Autocomplete Handlers
+    if (feature.autocompletes) {
+      for (const [cmdName, handler] of Object.entries(feature.autocompletes)) {
+        router.registerAutocomplete(cmdName, handler);
+      }
+    }
+
     // 3. Register Exact Button Handlers
     if (feature.buttons) {
       for (const [customId, handler] of Object.entries(feature.buttons)) {
@@ -28,6 +35,18 @@ export function loadFeatures(features, context) {
     if (feature.buttonPrefixes) {
       for (const [prefix, handler] of Object.entries(feature.buttonPrefixes)) {
         router.registerButtonPrefix(prefix, handler);
+      }
+    }
+
+    // 4b. Register Select Menu Handlers
+    if (feature.selectMenus) {
+      for (const [customId, handler] of Object.entries(feature.selectMenus)) {
+        router.registerSelectMenu(customId, handler);
+      }
+    }
+    if (feature.selectMenuPrefixes) {
+      for (const [prefix, handler] of Object.entries(feature.selectMenuPrefixes)) {
+        router.registerSelectMenuPrefix(prefix, handler);
       }
     }
 

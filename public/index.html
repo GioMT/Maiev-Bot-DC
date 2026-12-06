@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7.7">
+  <link rel="stylesheet" href="style.css?v=8.0">
   <script src="lucide.min.js"></script>
 </head>
 <body>
@@ -92,6 +92,9 @@
           </button>
           <button type="button" class="main-tab-btn" data-tab="tab-roster" role="tab" aria-selected="false">
             <i data-lucide="users"></i> <span>Server Roster</span>
+          </button>
+          <button type="button" class="main-tab-btn" data-tab="tab-moderation" role="tab" aria-selected="false">
+            <i data-lucide="shield-alert"></i> <span>Warnings &amp; Mod</span>
           </button>
 
           <div class="dyno-nav-section-label" style="margin-top: 14px;">MODULES</div>
@@ -303,6 +306,24 @@
             <p class="dyno-module-card-desc">Real-time directory of server members, AION 2 character nicknames, and assigned Discord roles.</p>
             <div class="dyno-module-card-footer">
               <button type="button" class="btn btn-secondary btn-sm dyno-open-module-btn" data-open-tab="tab-roster">Open Roster</button>
+            </div>
+          </div>
+
+          <div class="dyno-module-card">
+            <div class="dyno-module-card-top">
+              <div class="dyno-module-card-icon"><i data-lucide="shield-alert"></i></div>
+              <div class="dyno-module-card-title-wrap">
+                <h3>Warnings &amp; Mod</h3>
+                <span class="dyno-module-tag">Management</span>
+              </div>
+              <label class="dyno-switch" title="Module Enabled">
+                <input type="checkbox" checked disabled>
+                <span class="dyno-slider"></span>
+              </label>
+            </div>
+            <p class="dyno-module-card-desc">Create custom warning embeds and trigger them by replying to messages in Discord (e.g. !en-warning, !hate-speech).</p>
+            <div class="dyno-module-card-footer">
+              <button type="button" class="btn btn-secondary btn-sm dyno-open-module-btn" data-open-tab="tab-moderation">Open Warnings</button>
             </div>
           </div>
         </div>
@@ -2196,6 +2217,27 @@
                 <p class="diag-subtext">Create Private Threads, Send Messages in Threads &amp; Manage Threads</p>
               </div>
             </div>
+            <div class="diagnostic-item" id="diag-moderate-members">
+              <span class="diag-status"><i data-lucide="clock"></i></span>
+              <div class="diag-text">
+                <strong>Moderate Members (Timeout)</strong>
+                <p class="diag-subtext">Required to mute / timeout members from the Server Roster</p>
+              </div>
+            </div>
+            <div class="diagnostic-item" id="diag-kick-members">
+              <span class="diag-status"><i data-lucide="clock"></i></span>
+              <div class="diag-text">
+                <strong>Kick Members Permission</strong>
+                <p class="diag-subtext">Required to kick members directly from the Server Roster</p>
+              </div>
+            </div>
+            <div class="diagnostic-item" id="diag-ban-members">
+              <span class="diag-status"><i data-lucide="clock"></i></span>
+              <div class="diag-text">
+                <strong>Ban Members Permission</strong>
+                <p class="diag-subtext">Required to ban and unban members from the Server Roster</p>
+              </div>
+            </div>
             <div class="diagnostic-item" id="diag-hierarchy">
               <span class="diag-status"><i data-lucide="clock"></i></span>
               <div class="diag-text">
@@ -2208,44 +2250,330 @@
       </div>
     </section>
 
-    <!-- TAB 7: Live Server Member Roster -->
+    <!-- TAB 7: Live Server Member Roster (Discord Members Tab Replica) -->
     <section id="tab-roster" class="tab-pane" role="tabpanel">
-      <!-- Live Member Roster -->
-      <div class="card glass-card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span class="card-icon"><i data-lucide="users"></i></span>
-            <div>
-              <h2 class="card-title">Live Server Member Roster</h2>
-              <p class="card-subtitle">Real-time inspection of member nicknames and assigned roles.</p>
-            </div>
+      <div class="card glass-card roster-shell-card">
+        <!-- Top Discord Members Toolbar -->
+        <div class="roster-topbar">
+          <div class="roster-topbar-left">
+            <h2 class="roster-heading" id="roster-heading-title">Recent Members</h2>
+            <span class="badge badge-accent" id="roster-total-badge">Loading...</span>
           </div>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <input type="text" id="member-search-input" class="form-input" placeholder="Search members or roles..." style="width: 220px; padding: 6px 12px; font-size: 0.82rem;">
-            <button class="btn btn-secondary btn-sm" id="btn-refresh-roster" title="Reload Roster">
+          <div class="roster-topbar-controls">
+            <div class="roster-search-wrap">
+              <i data-lucide="search" class="roster-search-icon"></i>
+              <input type="text" id="member-search-input" class="form-input roster-search-input" placeholder="Search by username, IGN, or id" autocomplete="off">
+            </div>
+            <select id="roster-sort-select" class="form-select roster-control-select" title="Sort Members">
+              <option value="joined_desc">Sort: Member Since (Newest)</option>
+              <option value="joined_asc">Sort: Member Since (Oldest)</option>
+              <option value="created_desc">Sort: Joined Discord (Newest)</option>
+              <option value="created_asc">Sort: Joined Discord (Oldest)</option>
+              <option value="name_asc">Sort: Name (A → Z)</option>
+              <option value="warnings_desc">Sort: Most Warnings</option>
+            </select>
+            <select id="roster-role-filter" class="form-select roster-control-select" title="Filter by Role">
+              <option value="">All Roles</option>
+              <option value="__none__">No Roles</option>
+            </select>
+            <select id="roster-signal-filter" class="form-select roster-control-select" title="Filter by Signal">
+              <option value="">All Signals</option>
+              <option value="muted">Muted / Timed Out</option>
+              <option value="warned">Has Warnings</option>
+              <option value="new">New Account (&lt; 7d)</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-bans-view" title="View Banned Users">
+              <i data-lucide="ban"></i> Banned Users
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-roster" title="Fetch Fresh Member List from Discord">
               <i data-lucide="refresh-cw"></i>
             </button>
           </div>
         </div>
-        <div class="card-body">
-          <div class="table-responsive">
-            <table class="data-table">
+
+        <!-- Bulk Action Bar (Visible when 1+ checkboxes are ticked) -->
+        <div class="roster-bulk-bar hidden" id="roster-bulk-bar">
+          <div class="roster-bulk-info">
+            <strong id="roster-bulk-count">0</strong> member(s) selected
+          </div>
+          <div class="roster-bulk-actions">
+            <select id="roster-bulk-role-select" class="form-select roster-control-select" style="min-width: 150px;">
+              <option value="">Select Role...</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-bulk-add-role">
+              <i data-lucide="plus"></i> Add Role
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-bulk-remove-role">
+              <i data-lucide="minus"></i> Remove Role
+            </button>
+            <button type="button" class="btn btn-warning btn-sm" id="btn-bulk-timeout">
+              <i data-lucide="clock"></i> Timeout 10m
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-bulk-kick">
+              <i data-lucide="user-x"></i> Kick
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-bulk-clear">Clear</button>
+          </div>
+        </div>
+
+        <!-- Active Members Table View -->
+        <div id="roster-members-view">
+          <div class="table-responsive roster-table-wrap">
+            <table class="data-table discord-members-table">
               <thead>
                 <tr>
-                  <th>Member</th>
-                  <th>Server Nickname</th>
-                  <th>Assigned Roles</th>
+                  <th style="width: 38px; text-align: center;">
+                    <input type="checkbox" id="roster-select-all" title="Select all on this page">
+                  </th>
+                  <th>Name</th>
+                  <th class="sortable-th" data-sort-col="joined">Member Since ⇅</th>
+                  <th class="sortable-th" data-sort-col="created">Joined Discord ⇅</th>
+                  <th>Roles</th>
+                  <th>Signals</th>
+                  <th style="width: 88px; text-align: right;">Actions</th>
                 </tr>
               </thead>
               <tbody id="members-table-body">
                 <tr>
-                  <td colspan="3" class="text-center py-4">Loading server members...</td>
+                  <td colspan="7" class="text-center py-4 text-muted">Fetching full server roster from Discord...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="roster-pagination-bar">
+            <div class="roster-pagination-info" id="roster-pagination-info">Showing 0 of 0 members</div>
+            <div class="roster-pagination-controls">
+              <select id="roster-page-size" class="form-select roster-control-select" style="width: auto;">
+                <option value="25">25 / page</option>
+                <option value="50" selected>50 / page</option>
+                <option value="100">100 / page</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-roster-prev" disabled>Prev</button>
+              <span id="roster-page-indicator" style="font-size: 0.82rem; color: var(--text-secondary); padding: 0 6px;">Page 1 / 1</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-roster-next" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banned Users View -->
+        <div id="roster-bans-view" class="hidden">
+          <div class="table-responsive roster-table-wrap">
+            <table class="data-table discord-members-table">
+              <thead>
+                <tr>
+                  <th>Banned User</th>
+                  <th>User ID</th>
+                  <th>Ban Reason</th>
+                  <th style="width: 120px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="bans-table-body">
+                <tr>
+                  <td colspan="4" class="text-center py-4 text-muted">Loading banned users...</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- TAB 8: Moderation & Reply-Based Warning Commands -->
+    <section id="tab-moderation" class="tab-pane" role="tabpanel">
+      <main class="dashboard-grid">
+        <!-- Left Column: Settings + Warning Template Manager -->
+        <div class="grid-col config-column">
+          <!-- Card 1: Reply Command & Moderation Settings -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #f59e0b;"><i data-lucide="shield-alert"></i></span>
+                <div>
+                  <h2 class="card-title">Reply-Based Warning Commands</h2>
+                  <p class="card-subtitle">Reply to any message in Discord with <code>!en-warning</code> (or right-click → Apps → Send Maiev Warning).</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-mod-config">
+                <i data-lucide="save"></i> Save Settings
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="form-row-grid" style="display: grid; grid-template-columns: 120px 1fr; gap: 14px; margin-bottom: 16px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="mod-prefix-input">Command Prefix</label>
+                  <input type="text" id="mod-prefix-input" class="form-input" value="!" maxlength="3" placeholder="!">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="select-mod-log-channel">Moderation Audit Log Channel (Optional)</label>
+                  <select id="select-mod-log-channel" class="form-select">
+                    <option value="">-- Disabled (WebUI Log Only) --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Allowed Moderator Roles <span class="text-muted" style="font-weight: 400;">(Administrators &amp; Mods with Timeout/Kick/Ban always have access)</span></label>
+                <div id="mod-roles-checklist" class="roles-checkbox-grid" style="max-height: 150px; overflow-y: auto;"></div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px;">
+                <label class="checkbox-label" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem;">
+                  <input type="checkbox" id="check-mod-autodelete" checked>
+                  <span>Auto-delete moderator's trigger message (e.g. <code>!en-warning</code>)</span>
+                </label>
+                <label class="checkbox-label" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem;">
+                  <input type="checkbox" id="check-mod-mention" checked>
+                  <span>Mention offending member in Maiev's warning reply</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Warning Templates Library -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #337fd5;"><i data-lucide="list-checks"></i></span>
+                <div>
+                  <h2 class="card-title">Warning Templates</h2>
+                  <p class="card-subtitle">Each template automatically becomes a reply command, Context Menu option, and <code>/warn</code> choice.</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-new-warning-template">
+                <i data-lucide="plus"></i> New Warning
+              </button>
+            </div>
+            <div class="card-body">
+              <div id="mod-templates-list" class="mod-templates-list">
+                <p class="text-muted" style="font-size: 0.85rem;">Loading warning templates...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Create / Edit Warning Template Form -->
+          <div class="card glass-card" id="mod-template-editor-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #2ecc71;"><i data-lucide="edit-3"></i></span>
+                <div>
+                  <h2 class="card-title" id="mod-editor-heading">Create Warning Template</h2>
+                  <p class="card-subtitle">Customize the command trigger, embed title, message text, and accent color.</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-cancel-edit-template">Cancel Edit</button>
+            </div>
+            <div class="card-body">
+              <input type="hidden" id="mod-tpl-prev-key" value="">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="form-group">
+                  <label class="form-label" for="mod-tpl-key">Command Key (Slug)</label>
+                  <input type="text" id="mod-tpl-key" class="form-input" placeholder="e.g. en-warning, no-rmt, hate-speech">
+                  <span class="form-hint">Moderators reply with <code id="mod-tpl-trigger-hint">!en-warning</code></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mod-tpl-title">Embed Title</label>
+                  <input type="text" id="mod-tpl-title" class="form-input" placeholder="e.g. English Only Reminder">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="mod-tpl-message">Warning Message <span class="text-muted" style="font-weight: 400;">(Supports Markdown &amp; <code>{user}</code>)</span></label>
+                <textarea id="mod-tpl-message" class="form-textarea" rows="3" placeholder="Let's strictly communicate in English to include everyone in the conversation."></textarea>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 160px 1fr; gap: 14px;">
+                <div class="form-group">
+                  <label class="form-label" for="mod-tpl-color">Accent Color</label>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="color" id="mod-tpl-color-picker" value="#F59E0B" style="width: 38px; height: 36px; border: 1px solid var(--border-subtle); border-radius: 6px; background: transparent; cursor: pointer;">
+                    <input type="text" id="mod-tpl-color" class="form-input" value="#F59E0B" maxlength="7" style="font-family: var(--font-mono);">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mod-tpl-footer">Footer Text (Optional)</label>
+                  <input type="text" id="mod-tpl-footer" class="form-input" placeholder="Maiev Moderation • Please follow server rules">
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+                <label class="checkbox-label" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem;">
+                  <input type="checkbox" id="mod-tpl-strike" checked>
+                  <span>Count as Warning Strike (increments member's Signals count)</span>
+                </label>
+                <button type="button" class="btn btn-primary" id="btn-save-warning-template">
+                  <i data-lucide="save"></i> Save Warning Template
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Discord Reply Preview + Recent Audit Log -->
+        <div class="grid-col preview-column">
+          <!-- Card 1: Live Discord Reply Preview -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon"><i data-lucide="eye"></i></span>
+                <div>
+                  <h2 class="card-title">Live Discord Reply Preview</h2>
+                  <p class="card-subtitle">How Maiev replies directly to an offending message when triggered.</p>
+                </div>
+              </div>
+              <span class="badge badge-accent" id="mod-preview-cmd-badge">!en-warning</span>
+            </div>
+            <div class="card-body">
+              <div class="discord-preview-container">
+                <div class="mod-reply-preview-header">
+                  <span class="mod-reply-spine"></span>
+                  <img src="https://cdn.discordapp.com/embed/avatars/2.png" alt="User" class="mod-reply-mini-avatar">
+                  <strong style="color: #dbdee1;">@Member</strong>
+                  <span class="mod-reply-snippet">sample offending message in chat...</span>
+                </div>
+                <div class="discord-message">
+                  <img src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="Maiev" class="discord-avatar preview-bot-avatar">
+                  <div class="discord-msg-content">
+                    <div class="discord-msg-header">
+                      <span class="discord-username">Maiev</span>
+                      <span class="discord-bot-tag">APP</span>
+                      <span class="discord-timestamp">Today at 8:15 AM</span>
+                    </div>
+                    <div id="mod-preview-mention" style="margin-bottom: 4px; font-size: 0.88rem; color: #c9cdfb;">@Member</div>
+                    <div class="discord-embed" id="mod-preview-embed" style="border-left-color: #F59E0B;">
+                      <div class="embed-title" id="mod-preview-title">English Only Reminder</div>
+                      <div class="embed-description" id="mod-preview-desc">Let's strictly communicate in English to include everyone in the conversation.</div>
+                      <div class="embed-footer" id="mod-preview-footer">Maiev Moderation • Please keep chat accessible to all members</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Recent Moderation Audit Log -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon"><i data-lucide="scroll-text"></i></span>
+                <div>
+                  <h2 class="card-title">Recent Moderation Activity</h2>
+                  <p class="card-subtitle">Live audit log of warnings, mutes, kicks, bans, and role edits.</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-mod-logs" title="Refresh Audit Log">
+                <i data-lucide="refresh-cw"></i>
+              </button>
+            </div>
+            <div class="card-body">
+              <div id="mod-audit-log-list" class="mod-audit-log-list">
+                <p class="text-muted" style="font-size: 0.84rem;">No moderation actions logged yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
     </section>
     </div><!-- /.dyno-workspace -->
     </div><!-- /.dyno-shell -->
@@ -2608,6 +2936,24 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=7.9"></script>
+  <!-- MODAL: Roster Member Moderation Action (Manage Roles / Timeout / Warn / Kick / Ban / Nickname / Inspect) -->
+  <div class="modal-backdrop hidden" id="modal-roster-action">
+    <div class="modal-dialog-content" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="roster-modal-title">Member Action</h3>
+        <button type="button" class="modal-close" id="roster-modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="roster-modal-body"></div>
+      <div class="modal-footer" id="roster-modal-footer">
+        <button type="button" class="btn btn-secondary" id="roster-modal-cancel">Close</button>
+        <button type="button" class="btn btn-primary" id="roster-modal-submit">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Row Context Menu for Server Roster -->
+  <div id="roster-action-menu" class="roster-action-menu hidden"></div>
+
+  <script type="module" src="js/main.js?v=8.0"></script>
 </body>
 </html>

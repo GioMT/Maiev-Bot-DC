@@ -17,6 +17,7 @@ import { reactionRolesFeature } from './features/reaction-roles/index.js';
 import { bossTimerFeature } from './features/boss-timer/index.js';
 import { alertsFeature } from './features/alerts/index.js';
 import { announcerFeature } from './features/announcer/index.js';
+import { moderationFeature } from './features/moderation/index.js';
 import { statusFeature } from './features/status/index.js';
 
 const {
@@ -60,6 +61,7 @@ loadFeatures([
   bossTimerFeature,
   alertsFeature,
   announcerFeature,
+  moderationFeature,
   statusFeature
 ], context);
 

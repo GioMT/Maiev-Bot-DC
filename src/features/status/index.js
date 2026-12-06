@@ -178,6 +178,9 @@ export const statusFeature = {
             botMember.permissions.has(PermissionFlagsBits.ManageThreads) &&
             botMember.permissions.has(PermissionFlagsBits.SendMessagesInThreads)
           ) : true,
+          hasKickMembers: botMember ? botMember.permissions.has(PermissionFlagsBits.KickMembers) : true,
+          hasBanMembers: botMember ? botMember.permissions.has(PermissionFlagsBits.BanMembers) : true,
+          hasModerateMembers: botMember ? botMember.permissions.has(PermissionFlagsBits.ModerateMembers) : true,
           rolePosition: botMember ? botMember.roles.highest.position : 99
         }
       });
@@ -278,29 +281,6 @@ export const statusFeature = {
 
       console.log('⚙️ Configuration updated via Web UI.');
       res.json({ success: true, config: updated });
-    });
-
-    // GET /api/members - Member Roster
-    app.get('/api/members', (req, res) => {
-      const guild = getActiveGuild(client);
-      if (guild) {
-        const members = guild.members.cache
-          .filter(m => !m.user.bot)
-          .first(25)
-          .map(m => ({
-            id: m.id,
-            username: m.user.tag,
-            nickname: m.nickname,
-            roles: m.roles.cache.filter(r => r.name !== '@everyone').map(r => r.name)
-          }));
-        return res.json(members);
-      }
-
-      res.json([
-        { id: '1', username: 'DaevaPlayer#1001', nickname: 'DaevaLegend', roles: ['Elyos Fregion', 'Compliant', 'Philippines'] },
-        { id: '2', username: 'ShadowWing#2002', nickname: 'ShadowWing', roles: ['Elyos Fregion', 'Unverified', 'South Korea'] },
-        { id: '3', username: 'LegionMaster#3003', nickname: 'LegionCommander', roles: ['Legion Leader', 'Elyos Fregion', 'Compliant'] }
-      ]);
     });
   }
 };

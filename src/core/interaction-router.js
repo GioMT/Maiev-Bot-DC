@@ -4,8 +4,11 @@
 export class InteractionRouter {
   constructor() {
     this.commands = new Map();
+    this.autocompletes = new Map();
     this.buttons = new Map();
     this.buttonPrefixes = [];
+    this.selectMenus = new Map();
+    this.selectMenuPrefixes = [];
     this.modals = new Map();
     this.modalPrefixes = [];
   }
@@ -14,12 +17,24 @@ export class InteractionRouter {
     this.commands.set(name, handler);
   }
 
+  registerAutocomplete(name, handler) {
+    this.autocompletes.set(name, handler);
+  }
+
   registerButton(customId, handler) {
     this.buttons.set(customId, handler);
   }
 
   registerButtonPrefix(prefix, handler) {
     this.buttonPrefixes.push({ prefix, handler });
+  }
+
+  registerSelectMenu(customId, handler) {
+    this.selectMenus.set(customId, handler);
+  }
+
+  registerSelectMenuPrefix(prefix, handler) {
+    this.selectMenuPrefixes.push({ prefix, handler });
   }
 
   registerModal(customId, handler) {
@@ -52,6 +67,23 @@ export class InteractionRouter {
           return;
         }
 
+        // 1b. String Select Menu Interactions
+        if (interaction.isStringSelectMenu()) {
+          const exactSelect = this.selectMenus.get(interaction.customId);
+          if (exactSelect) {
+            await exactSelect(interaction, context);
+            return;
+          }
+
+          for (const { prefix, handler } of this.selectMenuPrefixes) {
+            if (interaction.customId.startsWith(prefix)) {
+              await handler(interaction, context);
+              return;
+            }
+          }
+          return;
+        }
+
         // 2. Modal Submissions
         if (interaction.isModalSubmit()) {
           const modalHandler = this.modals.get(interaction.customId);
@@ -69,7 +101,16 @@ export class InteractionRouter {
           return;
         }
 
-        // 3. Slash Commands & Context Menu Commands (Apps -> Review Verification)
+        // 3a. Autocomplete Interactions
+        if (interaction.isAutocomplete()) {
+          const autoHandler = this.autocompletes.get(interaction.commandName);
+          if (autoHandler) {
+            await autoHandler(interaction, context);
+          }
+          return;
+        }
+
+        // 3b. Slash Commands & Context Menu Commands (Apps -> Review Verification / Send Maiev Warning)
         if (interaction.isChatInputCommand() || interaction.isContextMenuCommand()) {
           const cmdHandler = this.commands.get(interaction.commandName);
           if (cmdHandler) {

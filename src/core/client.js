@@ -7,7 +7,8 @@ export function createDiscordClient() {
       GatewayIntentBits.GuildMembers,
       GatewayIntentBits.GuildEmojisAndStickers,
       GatewayIntentBits.GuildMessages,
-      GatewayIntentBits.GuildMessageReactions
+      GatewayIntentBits.GuildMessageReactions,
+      GatewayIntentBits.MessageContent
     ],
     partials: [
       Partials.GuildMember,

@@ -9,5 +9,6 @@ alertsConfig.json
 config.runtime.json
 verify-threads.json
 public/uploads/
+data/
 
 

@@ -10,7 +10,7 @@ import {
   renderRoleDropdowns,
   renderChannelDropdowns,
   setupServerNameEditing
-} from './tabs/header-telemetry.js?v=7.7';
+} from './tabs/header-telemetry.js?v=8.0';
 import { renderRulesEditor, setupRulesTabListeners } from './tabs/rules-tab.js?v=7.6';
 import {
   renderVerifyEditor,
@@ -32,9 +32,17 @@ import {
 } from './tabs/reaction-roles-tab.js?v=7.6';
 import {
   renderDiagnostics,
-  fetchMembers,
   setupDiagnosticsTabListeners
-} from './tabs/diagnostics-tab.js?v=7.6';
+} from './tabs/diagnostics-tab.js?v=8.0';
+import {
+  fetchMembers,
+  setupRosterTabListeners
+} from './tabs/roster-tab.js?v=8.0';
+import {
+  fetchModerationState,
+  renderModerationDropdowns,
+  setupModerationTabListeners
+} from './tabs/moderation-tab.js?v=8.0';
 import {
   fetchBossTimerState,
   setupBossTimerTabListeners
@@ -66,9 +74,11 @@ export async function fetchServerState() {
     renderWelcomeAnnouncementEditor(data.config || {});
     renderNationalityRolesManager(data);
     renderDiagnostics(data);
+    renderModerationDropdowns();
     state.initialLoadComplete = true;
 
     fetchMembers();
+    fetchModerationState();
     fetchBossTimerState();
     fetchAlertsState();
     refreshIcons();
@@ -105,6 +115,8 @@ function setupGlobalListeners() {
   setupBossTimerTabListeners();
   setupAlertsTabListeners();
   setupAnnouncerTabListeners();
+  setupRosterTabListeners();
+  setupModerationTabListeners();
   setupDiagnosticsTabListeners(fetchServerState);
 }
 
