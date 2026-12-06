@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import { ROOT_DIR } from './storage/config-store.js';
+import { mountWebAuth } from './auth.js';
 
 export function createWebServer() {
   const app = express();
@@ -15,6 +16,9 @@ export function createWebServer() {
     res.setHeader('Surrogate-Control', 'no-store');
     next();
   });
+
+  // Mount WebUI Authentication Gatekeeper BEFORE static files & API routes
+  mountWebAuth(app);
 
   app.use(express.static(path.join(ROOT_DIR, 'public'), {
     etag: false,

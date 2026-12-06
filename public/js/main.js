@@ -56,6 +56,10 @@ import { setupAnnouncerTabListeners } from './tabs/announcer-tab.js?v=7.6';
 export async function fetchServerState() {
   try {
     const res = await fetch('/api/status', { cache: 'no-store' });
+    if (res.status === 401) {
+      window.location.replace('/login');
+      return;
+    }
     if (!res.ok) throw new Error('API request failed');
     const data = await res.json();
     state.serverState = data;
@@ -104,6 +108,25 @@ function setupGlobalListeners() {
     fetchServerState();
     showToast('Refreshed live data from Discord Gateway!', 'success');
   });
+
+  document.getElementById('btn-logout')?.addEventListener('click', async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (_) {}
+    window.location.replace('/login');
+  });
+
+  // Show Logout button whenever WebUI login protection is enabled
+  fetch('/api/auth/me', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(info => {
+      const logoutBtn = document.getElementById('btn-logout');
+      if (logoutBtn && info?.authEnabled) {
+        logoutBtn.classList.remove('hidden');
+        if (info.username) logoutBtn.title = `Signed in as ${info.username} — Click to Logout`;
+      }
+    })
+    .catch(() => {});
 
   window.addEventListener('beforeunload', flushPendingAutoSaveOnUnload);
 
