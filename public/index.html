@@ -108,7 +108,7 @@
         <i data-lucide="user-check"></i> IGN Setup
       </button>
       <button type="button" class="main-tab-btn" data-tab="tab-user-verify" role="tab" aria-selected="false">
-        <i data-lucide="video"></i> Video Verify
+        <i data-lucide="shield-check"></i> Character Verify
       </button>
       <button type="button" class="main-tab-btn" data-tab="tab-welcome" role="tab" aria-selected="false">
         <i data-lucide="megaphone"></i> Public Welcome
@@ -188,17 +188,17 @@
 
           <div class="dyno-module-card">
             <div class="dyno-module-card-top">
-              <div class="dyno-module-card-icon"><i data-lucide="video"></i></div>
+              <div class="dyno-module-card-icon"><i data-lucide="shield-check"></i></div>
               <div class="dyno-module-card-title-wrap">
-                <h3>Video Verification</h3>
-                <span class="dyno-module-tag">Private Threads</span>
+                <h3>Character Verification</h3>
+                <span class="dyno-module-tag">NCSoft Live API</span>
               </div>
               <label class="dyno-switch" title="Module Enabled">
                 <input type="checkbox" checked disabled>
                 <span class="dyno-slider"></span>
               </label>
             </div>
-            <p class="dyno-module-card-desc">Private thread screen-recording verification with reference video, appointed reviewer roles, and Approve / Re-upload / Reject controls.</p>
+            <p class="dyno-module-card-desc">Automated Style Shop + NCSoft live Combat Power verification, Class role assignment, Legion nickname sync, and Commander manual overrides.</p>
             <div class="dyno-module-card-footer">
               <button type="button" class="btn btn-secondary btn-sm dyno-open-module-btn" data-open-tab="tab-user-verify">Settings</button>
             </div>
@@ -690,418 +690,431 @@
       </main>
     </section>
 
-    <!-- TAB 2B: Private Thread Video Verification (#user-verify) -->
+    <!-- TAB 2B: AION 2 Automated Character Verification (#user-verify) -->
     <section id="tab-user-verify" class="tab-pane" role="tabpanel">
       <main class="dashboard-grid">
+        <!-- Left Column: Configuration Cards -->
         <div class="grid-col config-column">
+          <!-- Card 1: Deployment Channels, Roles & Commander Manual Override -->
           <div class="card glass-card">
             <div class="card-header">
               <div class="card-title-group">
-                <span class="card-icon"><i data-lucide="video"></i></span>
+                <span class="card-icon" style="color: #337fd5;"><i data-lucide="shield-check"></i></span>
                 <div>
                   <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <h2 class="card-title" style="margin: 0;">Private Thread Video Verification</h2>
+                    <h2 class="card-title" style="margin: 0;">AION 2 Character Verification</h2>
                     <span class="badge" id="uverify-deploy-badge">Not Posted Yet</span>
                   </div>
-                  <p class="card-subtitle">Post a reference video &amp; instruction panel in <strong>#user-verify</strong> so members open private threads reviewed by you and appointed roles.</p>
+                  <p class="card-subtitle">Automated Style Shop ownership proof + live NCSoft Combat Power, Class role, and Legion sync.</p>
                 </div>
               </div>
-              <button class="btn btn-primary btn-sm btn-save-section" title="Save Video Verification Configuration">
+              <button class="btn btn-primary btn-sm btn-save-section" title="Save Verification Settings">
                 <i data-lucide="save"></i> Save
               </button>
             </div>
 
             <div class="card-body">
-              <!-- Target Channel & Deploy Actions -->
               <div class="form-row">
                 <div class="form-group flex-1">
-                  <label for="select-user-verify-channel" class="form-label">
-                    Target Verification Channel:
-                  </label>
+                  <label for="select-user-verify-channel" class="form-label">Target Verification Channel:</label>
                   <select id="select-user-verify-channel" class="form-select">
                     <option value="">Loading channels...</option>
                   </select>
-                  <span class="form-hint">E.g. <strong>#user-verify</strong> (standard text channel where private threads are spawned)</span>
+                  <span class="form-hint">E.g. <strong>#user-verify</strong> — posts your tutorial video, instructions, and Verify / Sync Profile buttons.</span>
                 </div>
                 <div class="form-group-action" style="align-self: flex-start; padding-top: 26px; display: flex; gap: 8px; flex-wrap: wrap;">
-                  <button type="button" class="btn btn-primary" id="btn-post-user-verify-channel" title="Post fresh verification embed + reference video">
+                  <button type="button" class="btn btn-primary" id="btn-post-user-verify-channel" title="Post fresh verification card">
                     <i data-lucide="send"></i> Post Card
                   </button>
-                  <button type="button" class="btn btn-secondary" id="btn-update-user-verify-channel" title="Update active verification embed in-place">
+                  <button type="button" class="btn btn-secondary" id="btn-update-user-verify-channel" title="Update active verification card in-place">
                     <i data-lucide="refresh-cw"></i> Update Active Card
                   </button>
                 </div>
               </div>
 
-              <!-- Staff Review Queue & Audit Channel -->
               <div class="form-group mt-2">
-                <label for="select-user-verify-staff-channel" class="form-label">
-                  Staff Review Queue &amp; Audit Channel (Recommended):
-                </label>
+                <label for="select-user-verify-staff-channel" class="form-label">Staff Audit &amp; Manual Override Channel:</label>
                 <select id="select-user-verify-staff-channel" class="form-select">
-                  <option value="">-- Optional: In-Thread /review Only (No Staff Channel) --</option>
+                  <option value="">-- Optional: Select Staff Log Channel --</option>
                 </select>
-                <span class="form-hint">
-                  Select a private staff-only channel (e.g. <strong>#verify-reviews</strong>). Maiev automatically posts each <strong>Case #0001</strong> queue card there with <strong>🙋 Claim Case</strong>, <strong>✅ Approve</strong>, <strong>🔄 Request Re-upload</strong>, and <strong>❌ Reject &amp; Close</strong> buttons — no slash commands needed, and finalized cases transform into a permanent audit log!
-                </span>
+                <span class="form-hint">Logs approvals, main-character switches, and failed / below-CP cases with a 1-click <strong>Manual Override Approve</strong> button.</span>
               </div>
 
-              <!-- Reference Video Upload / URL -->
-              <div class="personalized-rules-box mt-4">
-                <div class="rules-editor-header">
-                  <span class="editor-badge"><i data-lucide="film"></i> Reference Screen Recording Video</span>
-                </div>
-
-                <div class="video-upload-box mt-3">
-                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                    <div>
-                      <strong style="color: #fff; font-size: 0.88rem; display: block; margin-bottom: 3px;">Attach Playable Video File (Recommended)</strong>
-                      <div id="uverify-uploaded-video-status" style="font-size: 0.8rem;">
-                        <span class="text-muted">No local video file attached yet (upload .mp4, .mov, or .webm)</span>
-                      </div>
-                    </div>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                      <input type="file" id="uverify-video-file-input" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v" class="hidden">
-                      <button type="button" class="btn btn-sm btn-secondary" id="btn-trigger-uverify-video-upload">
-                        <i data-lucide="upload"></i> Upload Video
-                      </button>
-                      <button type="button" class="btn btn-sm btn-secondary hidden" id="btn-remove-uverify-video" style="color: var(--accent-red);">
-                        <i data-lucide="trash-2"></i> Remove
-                      </button>
-                    </div>
-                  </div>
-                  <span class="form-hint" style="margin-top: 8px; display: block;">
-                    Uploading a video file attaches a <strong>native inline video player</strong> directly onto Maiev’s message in Discord (up to Discord’s server attachment limit).
-                  </span>
-                </div>
-
-                <div class="form-group mt-3 mb-0">
-                  <label for="uverify-video-url-input" class="form-label">
-                    Or Reference Video URL (Optional):
-                  </label>
-                  <input type="url" id="uverify-video-url-input" class="form-input" placeholder="https://... (YouTube, Streamable, or direct .mp4 link)">
-                  <span class="form-hint">If provided, Maiev also adds a clickable <strong>▶️ Watch Reference Video</strong> button right next to the verification button.</span>
-                </div>
-              </div>
-
-              <!-- Reviewer Roles -->
-              <div class="form-group mt-4">
-                <label class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
-                  <span>Appointed Reviewer Role(s):</span>
-                  <span class="badge" id="uverify-reviewer-count">0 Selected</span>
-                </label>
-                <div id="uverify-reviewer-roles-container" class="roles-checkbox-grid">
-                  <p class="text-muted">Loading roles...</p>
-                </div>
-                <span class="form-hint">
-                  <strong>Server Administrators</strong> always have access automatically. Appointed Reviewer roles are automatically invited into each private verification thread and summon the <strong>hidden ("Only you can see this")</strong> review buttons via <code>/review</code> or <strong>Right-Click Video &rarr; Apps &rarr; Review Verification</strong> (applicants never see the buttons).
-                </span>
-              </div>
-
-              <!-- Roles to Grant on Approval -->
               <div class="form-group mt-3">
-                <label class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
-                  <span>Role(s) to Grant when Approved:</span>
-                  <span class="badge" id="uverify-add-count">0 Selected</span>
-                </label>
-                <div id="uverify-roles-add-container" class="roles-checkbox-grid">
-                  <p class="text-muted">Loading roles...</p>
-                </div>
-                <span class="form-hint">Select your <strong>Trusted / Verified</strong> role(s) granted once a Reviewer approves the user’s recording.</span>
+                <label class="form-label">Manual Override Roles <span class="text-muted" style="font-weight: 400;">(Commanders / Officers who can use Override Approve &amp; <code>/override-verify</code>)</span></label>
+                <div id="user-verify-reviewers-checklist" class="roles-checkbox-grid" style="max-height: 140px; overflow-y: auto;"></div>
               </div>
 
-              <!-- Roles to Revoke on Approval -->
               <div class="form-group mt-3">
-                <label class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
-                  <span>Role(s) to Revoke when Approved:</span>
-                  <span class="badge" id="uverify-remove-count">0 Selected</span>
-                </label>
-                <div id="uverify-roles-remove-container" class="roles-checkbox-grid">
-                  <p class="text-muted">Loading roles...</p>
-                </div>
-                <span class="form-hint">Optional: Select <strong>[Unverified]</strong> (or similar temporary role) to automatically remove it upon approval.</span>
+                <label for="select-verify-newbie-role" class="form-label">Tier 1 Newbie / Starter Role (Optional — Granted if Verified &lt; Min CP):</label>
+                <select id="select-verify-newbie-role" class="form-select">
+                  <option value="">-- None (Keep Current Roles Until Min CP) --</option>
+                </select>
+                <span class="form-hint">Automatically removed when the member reaches Min CP and upgrades via <strong>Sync Profile</strong>.</span>
               </div>
 
-              <!-- Channel Instruction Embed Editor -->
-              <div class="personalized-rules-box mt-4">
-                <div class="rules-editor-header">
-                  <span class="editor-badge"><i data-lucide="file-text"></i> #user-verify Instruction Embed</span>
-                  <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-uverify-template">
-                    <i data-lucide="rotate-ccw"></i> Reset Template
-                  </button>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Roles to Grant on Approval:</label>
+                  <div id="user-verify-add-roles-checklist" class="roles-checkbox-grid" style="max-height: 150px; overflow-y: auto;"></div>
                 </div>
-
-                <div class="form-group mt-3">
-                  <label for="uverify-title-input" class="form-label">Embed Title:</label>
-                  <input type="text" id="uverify-title-input" class="form-input" placeholder="Video Verification — Become Trusted">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Roles to Remove on Approval:</label>
+                  <div id="user-verify-remove-roles-checklist" class="roles-checkbox-grid" style="max-height: 150px; overflow-y: auto;"></div>
                 </div>
+              </div>
+            </div>
+          </div>
 
+          <!-- Card 2: Verification Conditions & Timers -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #f59e0b;"><i data-lucide="sliders"></i></span>
+                <div>
+                  <h2 class="card-title">Verification Conditions &amp; Timers</h2>
+                  <p class="card-subtitle">Configure required Combat Power, server/faction rules, thread expiration, and 24-hour auto-sync.</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm btn-save-section" title="Save Conditions">
+                <i data-lucide="save"></i> Save
+              </button>
+            </div>
+            <div class="card-body">
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
                 <div class="form-group">
-                  <label for="uverify-content-input" class="form-label">Verification Instructions Content:</label>
-                  <textarea id="uverify-content-input" class="form-textarea" rows="7" placeholder="Explain how users should record their screen and click the button below..."></textarea>
-                  <span class="form-hint">Supports Discord Markdown, custom server emojis, and <strong>{server}</strong> tag.</span>
+                  <label for="verify-target-region" class="form-label">NCSoft Region</label>
+                  <select id="verify-target-region" class="form-select">
+                    <option value="as">Asia (as)</option>
+                    <option value="nae">NA East (nae)</option>
+                    <option value="naw">NA West (naw)</option>
+                    <option value="eu">Europe (eu)</option>
+                    <option value="sa">South America (sa)</option>
+                  </select>
                 </div>
+                <div class="form-group">
+                  <label for="verify-target-server" class="form-label">Target Server</label>
+                  <input type="text" id="verify-target-server" class="form-input" value="Fregion" placeholder="Fregion">
+                </div>
+                <div class="form-group">
+                  <label for="verify-target-faction" class="form-label">Target Faction</label>
+                  <select id="verify-target-faction" class="form-select">
+                    <option value="Elyos">Elyos</option>
+                    <option value="Asmodian">Asmodian</option>
+                  </select>
+                </div>
+              </div>
 
-                <div class="form-row">
-                  <div class="form-group flex-1 mb-0">
-                    <label for="uverify-footer-input" class="form-label">Embed Footer:</label>
-                    <input type="text" id="uverify-footer-input" class="form-input" placeholder="{server} • Private Thread Verification">
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 4px;">
+                <div class="form-group">
+                  <label for="verify-min-cp" class="form-label">Minimum Combat Power</label>
+                  <input type="number" id="verify-min-cp" class="form-input" min="0" step="1000" value="120000" placeholder="120000">
+                  <span class="form-hint">E.g. <code>120000</code> (120k CP)</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Thread Expiration Timer</label>
+                  <div style="display: flex; gap: 6px;">
+                    <input type="number" id="verify-expiry-value" class="form-input" min="1" max="720" value="30" style="width: 82px;">
+                    <select id="verify-expiry-unit" class="form-select" style="flex: 1;">
+                      <option value="minutes">Minutes</option>
+                      <option value="hours">Hours</option>
+                    </select>
                   </div>
-                  <div class="form-group flex-1 mb-0">
-                    <label for="uverify-btn-label-input" class="form-label">Start Button Label:</label>
-                    <input type="text" id="uverify-btn-label-input" class="form-input" maxlength="80" placeholder="Start Video Verification">
+                  <span class="form-hint">Auto-closes abandoned threads</span>
+                </div>
+                <div class="form-group">
+                  <label for="verify-switch-cooldown-hours" class="form-label">Main Switch Cooldown (hrs)</label>
+                  <input type="number" id="verify-switch-cooldown-hours" class="form-input" min="0" max="720" value="24">
+                  <span class="form-hint">0 = no cooldown</span>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                <label class="checkbox-label" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.86rem;">
+                  <input type="checkbox" id="check-verify-auto-class" checked>
+                  <span><strong>Auto-Assign AION 2 Class Role</strong> (grants matching <code>@Cleric</code>, <code>@Gladiator</code>, <code>@Templar</code>, etc. upon approval &amp; swaps on main switch)</span>
+                </label>
+                <label class="checkbox-label" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.86rem;">
+                  <input type="checkbox" id="check-verify-auto-resync" checked>
+                  <span><strong>24-Hour Forced Auto-Resync</strong> (gently refreshes Legions, CP &amp; nicknames every 24h; auto-promotes newbies; never auto-demotes)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Customizable Nickname Format Engine -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #2ecc71;"><i data-lucide="user-pen"></i></span>
+                <div>
+                  <h2 class="card-title">Nickname Format on Approval &amp; Sync</h2>
+                  <p class="card-subtitle">Customize how Maiev formats verified members' Discord nicknames using live NCSoft fields.</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm btn-save-section" title="Save Nickname Format">
+                <i data-lucide="save"></i> Save
+              </button>
+            </div>
+            <div class="card-body">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="form-group">
+                  <label for="verify-nick-with-legion" class="form-label">With-Legion Template</label>
+                  <input type="text" id="verify-nick-with-legion" class="form-input" value="{ign} [{legion}]" placeholder="{ign} [{legion}]">
+                  <div class="nick-preview-box" style="margin-top: 6px; padding: 7px 10px; background: #13161c; border: 1px solid #262b38; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                    <span>Preview: <strong id="preview-nick-with-legion" style="color: #2ecc71;">Kikuno [CRASHOUT]</strong></span>
+                    <span id="preview-nick-with-legion-len" class="text-muted">17 / 32</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="verify-nick-no-legion" class="form-label">No-Legion Fallback Template</label>
+                  <input type="text" id="verify-nick-no-legion" class="form-input" value="{ign}" placeholder="{ign}">
+                  <div class="nick-preview-box" style="margin-top: 6px; padding: 7px 10px; background: #13161c; border: 1px solid #262b38; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                    <span>Preview: <strong id="preview-nick-no-legion" style="color: #5da3f0;">Kikuno</strong></span>
+                    <span id="preview-nick-no-legion-len" class="text-muted">6 / 32</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Private Thread Welcome & Reviewer Card Editor -->
-              <div class="personalized-rules-box mt-4">
-                <div class="rules-editor-header">
-                  <span class="editor-badge"><i data-lucide="lock"></i> Private Thread Welcome Card</span>
-                  <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-uverify-thread-template">
-                    <i data-lucide="rotate-ccw"></i> Reset Template
+              <div style="margin-top: 10px;">
+                <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 6px;">Available placeholders (click to insert into With-Legion template):</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="nick-placeholder-chips">
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{ign}"><code>{ign}</code> Kikuno</button>
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{legion}"><code>{legion}</code> CRASHOUT</button>
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{cp_k}"><code>{cp_k}</code> 200k</button>
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{cp_k1}"><code>{cp_k1}</code> 199.5k</button>
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{cp}"><code>{cp}</code> 199,486</button>
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{class}"><code>{class}</code> Cleric</button>
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{class_short}"><code>{class_short}</code> CLR</button>
+                  <button type="button" class="btn btn-secondary btn-xs nick-chip" data-token="{level}"><code>{level}</code> 45</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Tutorial Video Upload & Main Panel Embed -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #a855f7;"><i data-lucide="video"></i></span>
+                <div>
+                  <h2 class="card-title">Reference Tutorial Video &amp; Main Card Embed</h2>
+                  <p class="card-subtitle">Upload your tutorial video and customize the written instructions &amp; expectations shown in <strong>#user-verify</strong>.</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-user-verify-template" title="Reset to Default Instructions">
+                <i data-lucide="rotate-ccw"></i> Reset Default
+              </button>
+            </div>
+            <div class="card-body">
+              <!-- Video Uploader -->
+              <div class="form-group">
+                <label class="form-label">Tutorial Video Attachment (.mp4 / .mov / .webm — max 50 MB):</label>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <input type="file" id="user-verify-video-file" accept=".mp4,.mov,.webm,.m4v,video/*" style="display: none;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-upload-verify-video">
+                    <i data-lucide="upload"></i> Upload Tutorial Video
+                  </button>
+                  <span id="user-verify-video-status" style="font-size: 0.82rem; color: var(--text-secondary);">No uploaded video yet.</span>
+                  <button type="button" class="btn btn-danger btn-sm hidden" id="btn-remove-verify-video">
+                    <i data-lucide="trash-2"></i> Remove
                   </button>
                 </div>
+              </div>
 
-                <div class="form-group mt-3">
-                  <label for="uverify-thread-title-input" class="form-label">Private Thread Card Title:</label>
-                  <input type="text" id="uverify-thread-title-input" class="form-input" placeholder="Case #{case} — Private Verification ({user})">
+              <div class="form-group">
+                <label for="user-verify-video-url-input" class="form-label">Or External Video URL (Optional Fallback):</label>
+                <input type="url" id="user-verify-video-url-input" class="form-input" placeholder="https://...">
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <label for="user-verify-button-label-input" class="form-label">Verify Button Label</label>
+                  <input type="text" id="user-verify-button-label-input" class="form-input" value="Verify Character">
                 </div>
+                <div class="form-group">
+                  <label for="user-verify-sync-label-input" class="form-label">Sync Profile Button Label</label>
+                  <input type="text" id="user-verify-sync-label-input" class="form-input" value="Sync Profile">
+                </div>
+              </div>
 
-                <div class="form-group mb-0">
-                  <label for="uverify-thread-content-input" class="form-label">Private Thread Instructions:</label>
-                  <textarea id="uverify-thread-content-input" class="form-textarea" rows="5" placeholder="Instructions shown inside the user's private verification thread..."></textarea>
-                  <span class="form-hint">Available tags: <strong>{case}</strong>, <strong>{user}</strong>, <strong>{reviewers}</strong>, <strong>{channel}</strong>, <strong>{server}</strong>.</span>
+              <div class="form-group">
+                <label for="user-verify-title-input" class="form-label">Main Embed Title</label>
+                <input type="text" id="user-verify-title-input" class="form-input">
+              </div>
+
+              <div class="form-group">
+                <label for="user-verify-content-input" class="form-label">Written Instructions &amp; Expectations <span class="text-muted" style="font-weight: 400;">(Placeholders: <code>{server}</code>, <code>{targetServer}</code>, <code>{faction}</code>, <code>{minCp}</code>)</span></label>
+                <textarea id="user-verify-content-input" class="form-textarea" rows="12"></textarea>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="user-verify-footer-input" class="form-label">Main Embed Footer</label>
+                <input type="text" id="user-verify-footer-input" class="form-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Thread, Completion, Below-CP & Failure Embeds -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #00d2ff;"><i data-lucide="message-square-text"></i></span>
+                <div>
+                  <h2 class="card-title">Thread &amp; Outcome Embeds</h2>
+                  <p class="card-subtitle">Customize what applicants see inside their private thread, on approval, when below CP, or on failure.</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm btn-save-section" title="Save Outcome Embeds">
+                <i data-lucide="save"></i> Save
+              </button>
+            </div>
+            <div class="card-body">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;" id="uverify-outcome-tabs">
+                <button type="button" class="btn btn-primary btn-sm uverify-subtab-btn active" data-subtab="thread">Private Thread</button>
+                <button type="button" class="btn btn-secondary btn-sm uverify-subtab-btn" data-subtab="success">On Approval</button>
+                <button type="button" class="btn btn-secondary btn-sm uverify-subtab-btn" data-subtab="belowcp">Below CP (Newbie)</button>
+                <button type="button" class="btn btn-secondary btn-sm uverify-subtab-btn" data-subtab="fail">On Failure</button>
+              </div>
+
+              <!-- Subtab: Private Thread -->
+              <div class="uverify-subtab-pane" data-subpane="thread">
+                <div class="form-group">
+                  <label for="user-verify-thread-title-input" class="form-label">Thread Welcome Title</label>
+                  <input type="text" id="user-verify-thread-title-input" class="form-input">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="user-verify-thread-content-input" class="form-label">Thread Welcome Instructions <span class="text-muted">(<code>{user}</code>, <code>{code}</code>, <code>{expiry}</code>, <code>{targetServer}</code>, <code>{faction}</code>)</span></label>
+                  <textarea id="user-verify-thread-content-input" class="form-textarea" rows="8"></textarea>
+                </div>
+              </div>
+
+              <!-- Subtab: Approved -->
+              <div class="uverify-subtab-pane hidden" data-subpane="success">
+                <div class="form-group">
+                  <label for="user-verify-success-title-input" class="form-label">Approval Embed Title</label>
+                  <input type="text" id="user-verify-success-title-input" class="form-input">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="user-verify-success-content-input" class="form-label">Approval Embed Message <span class="text-muted">(<code>{user}</code>, <code>{ign}</code>, <code>{legion}</code>, <code>{class}</code>, <code>{level}</code>, <code>{cp}</code>, <code>{nickname}</code>)</span></label>
+                  <textarea id="user-verify-success-content-input" class="form-textarea" rows="8"></textarea>
+                </div>
+              </div>
+
+              <!-- Subtab: Below CP -->
+              <div class="uverify-subtab-pane hidden" data-subpane="belowcp">
+                <div class="form-group">
+                  <label for="user-verify-belowcp-title-input" class="form-label">Below-CP Hold Title</label>
+                  <input type="text" id="user-verify-belowcp-title-input" class="form-input">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="user-verify-belowcp-content-input" class="form-label">Below-CP Hold Message <span class="text-muted">(<code>{ign}</code>, <code>{cp}</code>, <code>{minCp}</code>, <code>{channel}</code>)</span></label>
+                  <textarea id="user-verify-belowcp-content-input" class="form-textarea" rows="8"></textarea>
+                </div>
+              </div>
+
+              <!-- Subtab: Failure -->
+              <div class="uverify-subtab-pane hidden" data-subpane="fail">
+                <div class="form-group">
+                  <label for="user-verify-fail-title-input" class="form-label">Failure Embed Title</label>
+                  <input type="text" id="user-verify-fail-title-input" class="form-input">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="user-verify-fail-content-input" class="form-label">Failure Embed Message <span class="text-muted">(<code>{reason}</code>, <code>{code}</code>, <code>{targetServer}</code>, <code>{faction}</code>)</span></label>
+                  <textarea id="user-verify-fail-content-input" class="form-textarea" rows="8"></textarea>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Right Column: 2-Stage Interactive Simulator -->
-        <div class="grid-col simulator-column">
+        <!-- Right Column: Live Discord Preview + Verified Characters Registry -->
+        <div class="grid-col preview-column">
+          <!-- Card 1: Live Discord Preview -->
           <div class="card glass-card">
             <div class="card-header">
               <div class="card-title-group">
                 <span class="card-icon"><i data-lucide="eye"></i></span>
                 <div>
-                  <h2 class="card-title">Live Channel &amp; Private Thread Simulator</h2>
-                  <p class="card-subtitle">Test both the <strong>#user-verify</strong> instruction card and the <strong>Reviewer Thread Controls</strong>.</p>
+                  <h2 class="card-title">Live Discord Preview</h2>
+                  <p class="card-subtitle">Preview how the verification card and outcomes appear in Discord.</p>
+                </div>
+              </div>
+              <select id="uverify-preview-mode" class="form-select" style="width: auto; padding: 5px 10px; font-size: 0.8rem;">
+                <option value="main">Main #user-verify Card</option>
+                <option value="thread">Private Thread Welcome</option>
+                <option value="success">On Approval</option>
+                <option value="belowcp">Below CP (Newbie)</option>
+                <option value="fail">On Failure</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <div class="discord-preview-container">
+                <div class="discord-message">
+                  <img src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="Maiev" class="discord-avatar preview-bot-avatar">
+                  <div class="discord-msg-content">
+                    <div class="discord-msg-header">
+                      <span class="discord-username">Maiev</span>
+                      <span class="discord-bot-tag">APP</span>
+                      <span class="discord-timestamp">Today at 2:10 PM</span>
+                    </div>
+                    <div id="uverify-preview-video-wrap" class="hidden" style="margin-bottom: 10px;">
+                      <video id="uverify-preview-video-player" controls style="width: 100%; max-height: 220px; border-radius: 8px; background: #000;"></video>
+                    </div>
+                    <div class="discord-embed" id="uverify-preview-embed" style="border-left-color: #337FD5;">
+                      <div class="embed-title" id="uverify-preview-title">AION 2 Character Verification</div>
+                      <div class="embed-description" id="uverify-preview-desc"></div>
+                      <div class="embed-footer" id="uverify-preview-footer"></div>
+                    </div>
+                    <div class="discord-action-row" id="uverify-preview-buttons" style="margin-top: 8px; display: flex; gap: 8px;">
+                      <button type="button" class="discord-btn discord-btn-primary" id="uverify-preview-btn-verify">Verify Character</button>
+                      <button type="button" class="discord-btn discord-btn-secondary" id="uverify-preview-btn-sync">Sync Profile</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
 
+          <!-- Card 2: Verified Characters Registry -->
+          <div class="card glass-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon" style="color: #2ecc71;"><i data-lucide="badge-check"></i></span>
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <h2 class="card-title" style="margin: 0;">Verified Characters Registry</h2>
+                    <span class="badge badge-success" id="verified-registry-count">0</span>
+                  </div>
+                  <p class="card-subtitle" id="verified-registry-last-sync">Auto-sync runs every 24 hours (never demotes verified members).</p>
+                </div>
+              </div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-all-verified" title="Run gentle 24h sync right now">
+                  <i data-lucide="refresh-cw"></i> Sync All
+                </button>
+              </div>
+            </div>
             <div class="card-body">
-              <div class="sim-preview-switcher mb-3" style="margin-bottom: 12px;">
-                <button type="button" class="sim-preview-switch-btn active" id="btn-sim-uverify-view-channel">
-                  <i data-lucide="hash" style="width: 14px; height: 14px;"></i> #user-verify
-                </button>
-                <button type="button" class="sim-preview-switch-btn" id="btn-sim-uverify-view-thread">
-                  <i data-lucide="lock" style="width: 14px; height: 14px;"></i> Private Thread
-                </button>
-                <button type="button" class="sim-preview-switch-btn" id="btn-sim-uverify-view-staff">
-                  <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> Staff Queue
-                </button>
+              <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <input type="text" id="verified-registry-search" class="form-input" placeholder="Search by IGN, Legion, Class, or Discord tag..." style="font-size: 0.82rem; padding: 7px 12px;">
               </div>
-
-              <!-- View 1: #user-verify Channel -->
-              <div id="sim-uverify-channel-pane" class="discord-preview-container">
-                <div class="discord-chat-header">
-                  <span class="discord-hash">#</span>
-                  <span class="discord-channel-name" id="sim-uverify-channel-name">user-verify</span>
-                  <span class="discord-topic">Video Verification</span>
-                </div>
-
-                <div class="discord-message-group">
-                  <div class="discord-message">
-                    <img class="discord-author-avatar" id="sim-bot-avatar-8" src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="Maiev">
-                    <div class="discord-message-content">
-                      <div class="discord-author-row">
-                        <span class="discord-author-name">Maiev</span>
-                        <span class="discord-bot-badge">BOT</span>
-                        <span class="discord-timestamp">Today at 10:30 AM</span>
-                      </div>
-
-                      <div id="sim-uverify-video-wrap" class="discord-video-attachment hidden">
-                        <video id="sim-uverify-video-player" controls preload="metadata"></video>
-                      </div>
-
-                      <div class="discord-embed blurple-embed">
-                        <div class="embed-title" id="sim-uverify-title">Video Verification — Become Trusted</div>
-                        <div class="embed-description" id="sim-uverify-desc">Loading instructions...</div>
-                        <div class="embed-footer" id="sim-uverify-footer">Asia Fregion • Private Thread Verification</div>
-                      </div>
-
-                      <div class="discord-action-row">
-                        <button type="button" class="discord-btn discord-btn-success" id="sim-btn-uverify-start">
-                          <span id="sim-uverify-start-label">Start Video Verification</span>
-                        </button>
-                        <a href="#" target="_blank" rel="noopener noreferrer" class="discord-btn discord-btn-secondary hidden" id="sim-btn-uverify-watch-url">
-                          Watch Reference Video
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- View 2: Private Thread (verify-0001-DaevaLegend) -->
-              <div id="sim-uverify-thread-pane" class="discord-preview-container hidden">
-                <div class="discord-chat-header" style="justify-content: space-between;">
-                  <div style="display: flex; align-items: center; gap: 6px;">
-                    <i data-lucide="lock" style="width: 14px; height: 14px; color: #949ba4;"></i>
-                    <span class="discord-channel-name">verify-0001-DaevaLegend</span>
-                    <span class="discord-topic">Private Thread • Case #0001</span>
-                  </div>
-                  <button type="button" class="btn btn-xs btn-secondary" id="sim-btn-uverify-reset-sim" title="Reset simulated buttons">
-                    <i data-lucide="rotate-ccw" style="width: 12px; height: 12px;"></i> Reset
-                  </button>
-                </div>
-
-                <div class="discord-message-group">
-                  <div class="discord-message">
-                    <img class="discord-author-avatar" id="sim-bot-avatar-9" src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="Maiev">
-                    <div class="discord-message-content">
-                      <div class="discord-author-row">
-                        <span class="discord-author-name">Maiev</span>
-                        <span class="discord-bot-badge">BOT</span>
-                        <span class="discord-timestamp">Just now</span>
-                      </div>
-
-                      <div id="sim-uverify-thread-mentions" style="font-size: 0.82rem; color: #c9cdfb; background: rgba(88, 101, 242, 0.2); display: inline-block; padding: 2px 6px; border-radius: 4px; margin-bottom: 6px;">
-                        @DaevaLegend
-                      </div>
-
-                      <div class="discord-embed" id="sim-uverify-thread-embed" style="border-left-color: #00d2ff;">
-                        <div class="embed-title" id="sim-uverify-thread-title">Case #0001 — Private Verification (DaevaLegend)</div>
-                        <div class="embed-description" id="sim-uverify-thread-desc">Loading thread instructions...</div>
-                        <div style="display: grid; grid-template-columns: auto 1fr 1.2fr; gap: 12px; margin-top: 10px; font-size: 0.8rem;">
-                          <div>
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Case ID</div>
-                            <div style="color: var(--accent-cyan); font-family: monospace;">#0001</div>
-                          </div>
-                          <div>
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Applicant</div>
-                            <div style="color: #dbdee1;">@DaevaLegend</div>
-                          </div>
-                          <div>
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Verification Status</div>
-                            <div id="sim-uverify-thread-status" style="color: #dbdee1;">Pending — Waiting for recording &amp; reviewer check</div>
-                          </div>
-                        </div>
-                        <div class="embed-footer" id="sim-uverify-thread-footer">Asia Fregion • Case #0001 Private Verification</div>
-                      </div>
-
-                      <div id="sim-uverify-thread-log" class="hidden"></div>
-
-                      <!-- Simulated Ephemeral Reviewer Panel (/review or Apps -> Review Verification) -->
-                      <div style="margin-top: 14px; padding: 12px; border-radius: 8px; background: rgba(88, 101, 242, 0.08); border: 1px dashed rgba(88, 101, 242, 0.45);">
-                        <div style="font-size: 0.76rem; color: #949ba4; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                          <span>👁️ <strong style="color: #c9cdfb;">Only you can see this</strong> • Reviewer ran <code>/review</code> or <strong>Apps &rarr; Review Verification</strong></span>
-                          <span class="badge" style="font-size: 0.68rem; background: rgba(46, 204, 113, 0.15); color: #2ecc71;">Hidden from Applicant</span>
-                        </div>
-
-                        <div class="discord-embed" id="sim-uverify-ephemeral-embed" style="border-left-color: #5865F2; margin-top: 0;">
-                          <div class="embed-title" style="font-size: 0.9rem;">Reviewer Controls — Case #0001</div>
-                          <div class="embed-description" id="sim-uverify-ephemeral-desc" style="font-size: 0.82rem;">
-                            <strong>Applicant:</strong> @DaevaLegend (<code>DaevaLegend</code>)<br>
-                            <strong>Claimed By:</strong> Unclaimed — Available<br>
-                            <strong>Case Status:</strong> Pending Review<br><br>
-                            <em>Choose an action below — these controls are <strong>invisible</strong> to the applicant:</em>
-                          </div>
-                          <div class="embed-footer">Hidden Reviewer Panel • Only visible to you</div>
-                        </div>
-
-                        <div class="discord-action-row" style="flex-wrap: wrap;">
-                          <button type="button" class="discord-btn discord-btn-primary" id="sim-btn-uverify-claim">
-                            Claim Case
-                          </button>
-                          <button type="button" class="discord-btn discord-btn-success" id="sim-btn-uverify-approve">
-                            Approve
-                          </button>
-                          <button type="button" class="discord-btn discord-btn-secondary" id="sim-btn-uverify-reupload">
-                            Request Re-upload
-                          </button>
-                          <button type="button" class="discord-btn discord-btn-danger" id="sim-btn-uverify-reject">
-                            Reject &amp; Close
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- View 3: Staff Review Queue & Audit Channel (#verify-reviews) -->
-              <div id="sim-uverify-staff-pane" class="discord-preview-container hidden">
-                <div class="discord-chat-header" style="justify-content: space-between;">
-                  <div style="display: flex; align-items: center; gap: 6px;">
-                    <span class="discord-hash">#</span>
-                    <span class="discord-channel-name" id="sim-uverify-staff-channel-name">verify-reviews</span>
-                    <span class="discord-topic">Staff-Only Queue &amp; Audit Log</span>
-                  </div>
-                  <button type="button" class="btn btn-xs btn-secondary" id="sim-btn-uverify-reset-staff-sim" title="Reset simulated queue state">
-                    <i data-lucide="rotate-ccw" style="width: 12px; height: 12px;"></i> Reset
-                  </button>
-                </div>
-
-                <div class="discord-message-group">
-                  <div class="discord-message">
-                    <img class="discord-author-avatar" id="sim-bot-avatar-10" src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="Maiev">
-                    <div class="discord-message-content">
-                      <div class="discord-author-row">
-                        <span class="discord-author-name">Maiev</span>
-                        <span class="discord-bot-badge">BOT</span>
-                        <span class="discord-timestamp">Just now</span>
-                      </div>
-
-                      <div class="discord-embed" id="sim-uverify-staff-embed" style="border-left-color: #5865F2;">
-                        <div class="embed-title" id="sim-uverify-staff-title">Case #0001 — Video Verification Queue</div>
-                        <div id="sim-uverify-staff-fields" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; font-size: 0.8rem;">
-                          <div>
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Case ID</div>
-                            <div style="color: var(--accent-cyan); font-family: monospace;">#0001</div>
-                          </div>
-                          <div>
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Applicant</div>
-                            <div style="color: #dbdee1;">@DaevaLegend</div>
-                          </div>
-                          <div>
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Private Thread</div>
-                            <div style="color: #949cf7;">#verify-0001-DaevaLegend</div>
-                          </div>
-                          <div>
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Claimed By</div>
-                            <div id="sim-uverify-staff-claimed" style="color: #dbdee1;">Unclaimed — Available</div>
-                          </div>
-                          <div style="grid-column: span 2;">
-                            <div style="font-weight: 700; color: #fff; margin-bottom: 2px;">Queue Status</div>
-                            <div id="sim-uverify-staff-status" style="color: #dbdee1;">Submission Posted — Ready for Review</div>
-                          </div>
-                        </div>
-                        <div class="embed-footer" id="sim-uverify-staff-footer">Asia Fregion • Claim a case before reviewing to prevent duplicate actions</div>
-                      </div>
-
-                      <div class="discord-action-row" id="sim-uverify-staff-actions" style="flex-wrap: wrap;">
-                        <button type="button" class="discord-btn discord-btn-primary" id="sim-btn-staff-claim">
-                          Claim Case
-                        </button>
-                        <button type="button" class="discord-btn discord-btn-success" id="sim-btn-staff-approve">
-                          Approve
-                        </button>
-                        <button type="button" class="discord-btn discord-btn-secondary" id="sim-btn-staff-reupload">
-                          Request Re-upload
-                        </button>
-                        <button type="button" class="discord-btn discord-btn-danger" id="sim-btn-staff-reject">
-                          Reject &amp; Close
-                        </button>
-                        <button type="button" class="discord-btn discord-btn-secondary" id="sim-btn-staff-open-thread">
-                          Open Thread
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Character</th>
+                      <th>Legion / CP</th>
+                      <th>Status</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="verified-registry-tbody">
+                    <tr>
+                      <td colspan="4" class="text-center py-4 text-muted">No verified characters yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -2957,6 +2970,6 @@
   <!-- Floating Row Context Menu for Server Roster -->
   <div id="roster-action-menu" class="roster-action-menu hidden"></div>
 
-  <script type="module" src="js/main.js?v=8.1"></script>
+  <script type="module" src="js/main.js?v=8.2"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ import {
 } from './presets.js?v=7.6';
 import { showToast } from './utils.js?v=7.6';
 import { saveBossTimerSettings } from './tabs/boss-timer-tab.js?v=7.6';
-import { collectUserVerifyFormValues } from './tabs/user-verify-tab.js?v=7.6';
+import { collectUserVerifyFormValues } from './tabs/user-verify-tab.js?v=8.2';
 import { saveAlertsToBackend } from './tabs/alerts-tab.js?v=7.6';
 
 let autoSaveTimer = null;

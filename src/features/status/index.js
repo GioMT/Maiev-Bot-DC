@@ -223,14 +223,33 @@ export const statusFeature = {
         userVerifyReviewerRoleIds,
         userVerifyRolesToAdd,
         userVerifyRolesToRemove,
+        verifyNewbieRoleId,
+        verifyTargetRegion,
+        verifyTargetServer,
+        verifyTargetFaction,
+        verifyMinCombatPower,
+        verifyThreadExpiryValue,
+        verifyThreadExpiryUnit,
+        verifyNicknameWithLegion,
+        verifyNicknameNoLegion,
+        verifyAutoAssignClassRole,
+        verifyAutoResync24h,
+        verifySwitchCooldownHours,
         userVerifyButtonLabel,
+        userVerifySyncButtonLabel,
         userVerifyTitle,
         userVerifyContent,
         userVerifyFooter,
         userVerifyVideoUrl,
         userVerifyUploadedVideo,
         userVerifyThreadTitle,
-        userVerifyThreadContent
+        userVerifyThreadContent,
+        userVerifySuccessTitle,
+        userVerifySuccessContent,
+        userVerifyBelowCpTitle,
+        userVerifyBelowCpContent,
+        userVerifyFailTitle,
+        userVerifyFailContent
       } = req.body;
 
       const updated = configStore.save({
@@ -267,7 +286,20 @@ export const statusFeature = {
         userVerifyReviewerRoleIds: Array.isArray(userVerifyReviewerRoleIds) ? userVerifyReviewerRoleIds : (config.userVerifyReviewerRoleIds || []),
         userVerifyRolesToAdd: Array.isArray(userVerifyRolesToAdd) ? userVerifyRolesToAdd : (config.userVerifyRolesToAdd || []),
         userVerifyRolesToRemove: Array.isArray(userVerifyRolesToRemove) ? userVerifyRolesToRemove : (config.userVerifyRolesToRemove || []),
+        verifyNewbieRoleId: verifyNewbieRoleId !== undefined ? String(verifyNewbieRoleId || '') : (config.verifyNewbieRoleId || ''),
+        verifyTargetRegion: verifyTargetRegion !== undefined ? (String(verifyTargetRegion || 'as').trim().toLowerCase() || 'as') : (config.verifyTargetRegion || 'as'),
+        verifyTargetServer: verifyTargetServer !== undefined ? (String(verifyTargetServer || 'Fregion').trim() || 'Fregion') : (config.verifyTargetServer || 'Fregion'),
+        verifyTargetFaction: verifyTargetFaction !== undefined ? (String(verifyTargetFaction || 'Elyos').trim() || 'Elyos') : (config.verifyTargetFaction || 'Elyos'),
+        verifyMinCombatPower: verifyMinCombatPower !== undefined ? Math.max(0, Number(verifyMinCombatPower) || 0) : (config.verifyMinCombatPower ?? 120000),
+        verifyThreadExpiryValue: verifyThreadExpiryValue !== undefined ? Math.max(1, Math.min(720, Number(verifyThreadExpiryValue) || 30)) : (config.verifyThreadExpiryValue ?? 30),
+        verifyThreadExpiryUnit: verifyThreadExpiryUnit === 'hours' ? 'hours' : (verifyThreadExpiryUnit === 'minutes' ? 'minutes' : (config.verifyThreadExpiryUnit || 'minutes')),
+        verifyNicknameWithLegion: verifyNicknameWithLegion !== undefined ? String(verifyNicknameWithLegion) : (config.verifyNicknameWithLegion || '{ign} [{legion}]'),
+        verifyNicknameNoLegion: verifyNicknameNoLegion !== undefined ? String(verifyNicknameNoLegion) : (config.verifyNicknameNoLegion || '{ign}'),
+        verifyAutoAssignClassRole: verifyAutoAssignClassRole !== undefined ? Boolean(verifyAutoAssignClassRole) : (config.verifyAutoAssignClassRole !== false),
+        verifyAutoResync24h: verifyAutoResync24h !== undefined ? Boolean(verifyAutoResync24h) : (config.verifyAutoResync24h !== false),
+        verifySwitchCooldownHours: verifySwitchCooldownHours !== undefined ? Math.max(0, Number(verifySwitchCooldownHours) || 0) : (config.verifySwitchCooldownHours ?? 24),
         userVerifyButtonLabel: userVerifyButtonLabel !== undefined ? userVerifyButtonLabel : config.userVerifyButtonLabel,
+        userVerifySyncButtonLabel: userVerifySyncButtonLabel !== undefined ? userVerifySyncButtonLabel : (config.userVerifySyncButtonLabel || 'Sync Profile'),
         userVerifyTitle: userVerifyTitle !== undefined ? userVerifyTitle : config.userVerifyTitle,
         userVerifyContent: userVerifyContent !== undefined ? userVerifyContent : config.userVerifyContent,
         userVerifyFooter: userVerifyFooter !== undefined ? userVerifyFooter : config.userVerifyFooter,
@@ -276,7 +308,13 @@ export const statusFeature = {
           ? userVerifyUploadedVideo.trim()
           : (config.userVerifyUploadedVideo || ''),
         userVerifyThreadTitle: userVerifyThreadTitle !== undefined ? userVerifyThreadTitle : config.userVerifyThreadTitle,
-        userVerifyThreadContent: userVerifyThreadContent !== undefined ? userVerifyThreadContent : config.userVerifyThreadContent
+        userVerifyThreadContent: userVerifyThreadContent !== undefined ? userVerifyThreadContent : config.userVerifyThreadContent,
+        userVerifySuccessTitle: userVerifySuccessTitle !== undefined ? userVerifySuccessTitle : config.userVerifySuccessTitle,
+        userVerifySuccessContent: userVerifySuccessContent !== undefined ? userVerifySuccessContent : config.userVerifySuccessContent,
+        userVerifyBelowCpTitle: userVerifyBelowCpTitle !== undefined ? userVerifyBelowCpTitle : config.userVerifyBelowCpTitle,
+        userVerifyBelowCpContent: userVerifyBelowCpContent !== undefined ? userVerifyBelowCpContent : config.userVerifyBelowCpContent,
+        userVerifyFailTitle: userVerifyFailTitle !== undefined ? userVerifyFailTitle : config.userVerifyFailTitle,
+        userVerifyFailContent: userVerifyFailContent !== undefined ? userVerifyFailContent : config.userVerifyFailContent
       });
 
       console.log('⚙️ Configuration updated via Web UI.');

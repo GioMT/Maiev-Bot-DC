@@ -1,9 +1,9 @@
 import { state } from '../state.js?v=7.6';
 import { adjustServerInputWidth, refreshIcons, showToast } from '../utils.js?v=7.6';
-import { persistServerName, scheduleAutoSave } from '../api.js?v=7.6';
+import { persistServerName, scheduleAutoSave } from '../api.js?v=8.2';
 import { updateRulesPreview } from './rules-tab.js?v=7.6';
 import { updateVerifyPreview } from './verify-tab.js?v=7.6';
-import { renderUserVerifyRoleCheckboxes, updateUserVerifyPreview } from './user-verify-tab.js?v=7.6';
+import { renderUserVerifyRoleCheckboxes, updateUserVerifyPreview } from './user-verify-tab.js?v=8.2';
 import { updateWelcomeAnnouncementPreview } from './welcome-tab.js?v=7.6';
 import { updateNationalityPreview } from './reaction-roles-tab.js?v=7.6';
 import { renderBossTimerChannelDropdowns, updateBossTimerPreview } from './boss-timer-tab.js?v=7.6';
@@ -15,7 +15,7 @@ const MODULE_TITLES = {
   'tab-modules-hub': 'All Modules',
   'tab-rules': 'Onboarding',
   'tab-verify': 'IGN Verification',
-  'tab-user-verify': 'Video Verification',
+  'tab-user-verify': 'Character Verification',
   'tab-welcome': 'Public Welcome',
   'tab-reaction-roles': 'Reaction Roles',
   'tab-boss-timer': 'Field Boss Timer',

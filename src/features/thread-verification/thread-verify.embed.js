@@ -1,457 +1,342 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  EmbedBuilder,
   ActionRowBuilder,
+  AttachmentBuilder,
   ButtonBuilder,
   ButtonStyle,
-  AttachmentBuilder,
-  ModalBuilder,
-  TextInputBuilder,
-  TextInputStyle
+  EmbedBuilder
 } from 'discord.js';
-import { configStore, DEFAULT_CONFIG, ROOT_DIR } from '../../core/storage/config-store.js';
-import { resolveCustomEmojiShortcodes } from '../../shared/emoji-utils.js';
+import { DEFAULT_CONFIG, ROOT_DIR } from '../../core/storage/config-store.js';
+import { formatCombatPowerKilo } from './ncsoft.client.js';
 
-/**
- * Resolves the absolute path on disk for an uploaded reference video if it exists.
- */
-export function resolveUploadedVideoDiskPath(uploadedRelPath) {
-  if (!uploadedRelPath || typeof uploadedRelPath !== 'string') return null;
-  const cleanRel = uploadedRelPath.replace(/^\/+/, '');
-  if (!cleanRel.startsWith('uploads/')) return null;
-  const fullPath = path.resolve(ROOT_DIR, 'public', cleanRel);
-  const uploadsRoot = path.resolve(ROOT_DIR, 'public', 'uploads');
-  if (!fullPath.startsWith(uploadsRoot)) return null;
-  if (!fs.existsSync(fullPath)) return null;
-  return fullPath;
+export const BTN_START_VERIFY_ID = 'btn_start_video_verify';
+export const BTN_SYNC_PROFILE_ID = 'btn_sync_aion2_profile';
+export const BTN_OVERRIDE_PREFIX = 'btn_voverride:';
+
+export function resolveUploadedVideoDiskPath(publicPath) {
+  if (!publicPath || typeof publicPath !== 'string') return null;
+  const cleaned = publicPath.replace(/^\/+/, '');
+  if (!cleaned.startsWith('uploads/')) return null;
+  const fullPath = path.join(ROOT_DIR, 'public', cleaned);
+  return fs.existsSync(fullPath) ? fullPath : null;
+}
+
+export function getExpiryMs(config = {}) {
+  const val = Math.max(1, Number(config.verifyThreadExpiryValue) || 30);
+  const unit = config.verifyThreadExpiryUnit === 'hours' ? 'hours' : 'minutes';
+  return unit === 'hours' ? val * 60 * 60 * 1000 : val * 60 * 1000;
+}
+
+export function formatExpiryLabel(config = {}) {
+  const val = Math.max(1, Number(config.verifyThreadExpiryValue) || 30);
+  const unit = config.verifyThreadExpiryUnit === 'hours' ? 'hours' : 'minutes';
+  const singular = unit === 'hours' ? 'hour' : 'minute';
+  return `${val} ${val === 1 ? singular : unit}`;
+}
+
+export function applyVerifyPlaceholders(template, vars = {}) {
+  const cpNum = Number(vars.cp || 0);
+  const minCpNum = Number(vars.minCp || 120000);
+  return String(template || '')
+    .replace(/\{server\}/gi, vars.server || 'Asia Fregion')
+    .replace(/\{targetServer\}/gi, vars.targetServer || 'Fregion')
+    .replace(/\{faction\}/gi, vars.faction || 'Elyos')
+    .replace(/\{minCp\}/gi, minCpNum.toLocaleString('en-US'))
+    .replace(/\{minCp_k\}/gi, formatCombatPowerKilo(minCpNum, 0))
+    .replace(/\{user\}/gi, vars.user || 'Member')
+    .replace(/\{case\}/gi, vars.caseCode || '0001')
+    .replace(/\{code\}/gi, vars.code || 'MAIEV-0000')
+    .replace(/\{expiry\}/gi, vars.expiry || '')
+    .replace(/\{expiryDuration\}/gi, vars.expiryDuration || '30 minutes')
+    .replace(/\{channel\}/gi, vars.channel || 'user-verify')
+    .replace(/\{ign\}/gi, vars.ign || '')
+    .replace(/\{legion\}/gi, vars.legion || 'None')
+    .replace(/\{class\}/gi, vars.className || 'Unknown')
+    .replace(/\{level\}/gi, vars.level ? String(vars.level) : '?')
+    .replace(/\{cp\}/gi, cpNum.toLocaleString('en-US'))
+    .replace(/\{cp_k\}/gi, formatCombatPowerKilo(cpNum, 0))
+    .replace(/\{nickname\}/gi, vars.nickname || '')
+    .replace(/\{reason\}/gi, vars.reason || 'Verification check failed.');
 }
 
 /**
- * Creates the #user-verify channel message payload containing:
- * - Playable reference video attachment (if uploaded)
- * - Customizable instruction embed
- * - Start Video Verification button (+ optional Watch Reference Video link button)
+ * Main #user-verify persistent card payload (with uploaded tutorial video + Verify & Sync buttons).
  */
-export function createUserVerifyPanelPayload(guild, overrides = {}) {
-  const config = configStore.get();
-  const serverName = config.serverName || guild?.name || 'Server';
+export function buildUserVerifyPanelPayload(config = {}, serverName = 'Asia Fregion') {
+  const targetServer = config.verifyTargetServer || 'Fregion';
+  const faction = config.verifyTargetFaction || 'Elyos';
+  const minCp = Number(config.verifyMinCombatPower ?? 120000);
 
-  const rawTitle = (overrides.title ?? config.userVerifyTitle ?? DEFAULT_CONFIG.userVerifyTitle).replace(/^📹\s*/, '');
-  const rawContent = (overrides.content ?? config.userVerifyContent ?? DEFAULT_CONFIG.userVerifyContent).replace(/📹\s*Start Video Verification/g, 'Start Video Verification');
-  const rawFooter = overrides.footer ?? config.userVerifyFooter ?? DEFAULT_CONFIG.userVerifyFooter;
-  const rawBtnLabel = (overrides.buttonLabel ?? config.userVerifyButtonLabel ?? DEFAULT_CONFIG.userVerifyButtonLabel).replace(/^📹\s*/, '');
-  const uploadedVideo = overrides.uploadedVideo ?? config.userVerifyUploadedVideo ?? '';
-  const videoUrl = (overrides.videoUrl ?? config.userVerifyVideoUrl ?? '').trim();
+  const vars = {
+    server: serverName,
+    targetServer,
+    faction,
+    minCp
+  };
 
-  const title = resolveCustomEmojiShortcodes(rawTitle.replace(/{server}/g, serverName), guild);
-  const description = resolveCustomEmojiShortcodes(rawContent.replace(/{server}/g, serverName), guild);
-  const footer = rawFooter.replace(/{server}/g, serverName);
-
-  const embed = new EmbedBuilder()
-    .setColor(0x5865F2)
-    .setTitle(title)
-    .setDescription(description)
-    .setThumbnail(guild?.iconURL({ dynamic: true }) || null)
-    .setFooter({ text: footer });
-
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('btn_start_video_verify')
-      .setLabel((rawBtnLabel || 'Start Video Verification').slice(0, 80))
-      .setStyle(ButtonStyle.Success)
+  const title = applyVerifyPlaceholders(
+    config.userVerifyTitle || 'AION 2 Character Verification — Asia / Fregion',
+    vars
   );
 
-  if (videoUrl && /^https?:\/\//i.test(videoUrl)) {
-    row.addComponents(
-      new ButtonBuilder()
-        .setLabel('Watch Reference Video')
-        .setStyle(ButtonStyle.Link)
-        .setURL(videoUrl)
-    );
-  }
+  let description = applyVerifyPlaceholders(config.userVerifyContent || DEFAULT_CONFIG.userVerifyContent, vars).trim();
+  const videoUrl = (config.userVerifyVideoUrl || '').trim();
+  const uploadedDiskPath = resolveUploadedVideoDiskPath(config.userVerifyUploadedVideo);
 
-  const files = [];
-  const diskVideoPath = resolveUploadedVideoDiskPath(uploadedVideo);
-  if (diskVideoPath) {
-    const fileName = path.basename(diskVideoPath);
-    files.push(new AttachmentBuilder(diskVideoPath, { name: fileName }));
+  if (videoUrl && !uploadedDiskPath) {
+    description += `\n\n**Tutorial Video:** [Watch Verification Guide](${videoUrl})`;
   }
+  if (!description) description = 'Click **Verify Character** below to begin AION 2 verification.';
+
+  const footer = applyVerifyPlaceholders(
+    config.userVerifyFooter || 'Automated NCSoft Verification • One character per Discord account',
+    vars
+  );
+
+  const embed = new EmbedBuilder()
+    .setColor(0x337FD5)
+    .setTitle(title.slice(0, 256))
+    .setDescription(description.slice(0, 4096))
+    .setFooter({ text: footer.slice(0, 2048) });
+
+  const verifyBtn = new ButtonBuilder()
+    .setCustomId(BTN_START_VERIFY_ID)
+    .setLabel((config.userVerifyButtonLabel || 'Verify Character').slice(0, 80))
+    .setStyle(ButtonStyle.Primary);
+
+  const syncBtn = new ButtonBuilder()
+    .setCustomId(BTN_SYNC_PROFILE_ID)
+    .setLabel((config.userVerifySyncButtonLabel || 'Sync Profile').slice(0, 80))
+    .setStyle(ButtonStyle.Secondary);
+
+  const row = new ActionRowBuilder().addComponents(verifyBtn, syncBtn);
 
   const payload = {
     embeds: [embed],
     components: [row]
   };
 
-  if (files.length > 0) {
-    payload.files = files;
+  if (uploadedDiskPath) {
+    const fileName = path.basename(uploadedDiskPath);
+    payload.files = [new AttachmentBuilder(uploadedDiskPath, { name: fileName })];
   }
 
   return payload;
 }
 
 /**
- * Creates the Welcome & Status Card posted inside each user's private verification thread.
- * Contains ZERO reviewer buttons so the applicant never sees staff review controls.
+ * Private thread welcome embed displaying the 1-time code & expiry timer.
  */
-export function createThreadControlPayload({
-  guild,
-  caseCode = '0001',
-  userId,
-  userTag,
-  displayName,
-  parentChannelName = 'user-verify',
-  reviewerMentionsText = 'Administrators',
-  statusText = 'Pending — Waiting for recording & reviewer check',
-  embedColor = 0x00d2ff
-}) {
-  const config = configStore.get();
-  const serverName = config.serverName || guild?.name || 'Server';
+export function buildThreadWelcomeEmbed({ member, caseCode, code, expiresAt, channelName, config }) {
+  const expiryEpoch = Math.floor((expiresAt || Date.now() + getExpiryMs(config)) / 1000);
+  const vars = {
+    server: config.serverName || 'Asia Fregion',
+    targetServer: config.verifyTargetServer || 'Fregion',
+    faction: config.verifyTargetFaction || 'Elyos',
+    minCp: Number(config.verifyMinCombatPower ?? 120000),
+    user: `<@${member.id}>`,
+    caseCode,
+    code,
+    expiry: `<t:${expiryEpoch}:R> (<t:${expiryEpoch}:t>)`,
+    expiryDuration: formatExpiryLabel(config),
+    channel: channelName || 'user-verify'
+  };
 
-  const rawTitle = (config.userVerifyThreadTitle || DEFAULT_CONFIG.userVerifyThreadTitle).replace(/^🛡️\s*/, '');
-  const rawBody = config.userVerifyThreadContent || DEFAULT_CONFIG.userVerifyThreadContent;
-
-  const userLabel = displayName || userTag || 'Member';
-  const title = resolveCustomEmojiShortcodes(
-    rawTitle
-      .replace(/{case}/g, caseCode)
-      .replace(/{user}/g, userLabel)
-      .replace(/{server}/g, serverName)
-      .replace(/{channel}/g, parentChannelName),
-    guild
+  const title = applyVerifyPlaceholders(
+    config.userVerifyThreadTitle || 'Case #{case} — Character Verification ({user})',
+    { ...vars, user: member.displayName || member.user.username }
   );
 
-  const description = resolveCustomEmojiShortcodes(
-    rawBody
-      .replace(/{case}/g, `#${caseCode}`)
-      .replace(/{user}/g, `<@${userId}>`)
-      .replace(/{server}/g, serverName)
-      .replace(/{channel}/g, parentChannelName)
-      .replace(/{reviewers}/g, reviewerMentionsText),
-    guild
-  );
+  const description = applyVerifyPlaceholders(config.userVerifyThreadContent || DEFAULT_CONFIG.userVerifyThreadContent, vars).trim()
+    || `Your 1-time code is \`${code}\`. Paste your official Style Shop link in this thread.`;
 
-  const embed = new EmbedBuilder()
-    .setColor(embedColor)
-    .setTitle(title)
-    .setDescription(description)
+  return new EmbedBuilder()
+    .setColor(0x00D2FF)
+    .setTitle(title.slice(0, 256))
+    .setDescription(description.slice(0, 4096))
     .addFields(
       { name: 'Case ID', value: `\`#${caseCode}\``, inline: true },
-      { name: 'Applicant', value: `<@${userId}> (\`${userLabel}\`)`, inline: true },
-      { name: 'Verification Status', value: statusText, inline: true }
+      { name: '1-Time Code', value: `\`${code}\``, inline: true },
+      { name: 'Expires', value: `<t:${expiryEpoch}:R>`, inline: true }
     )
-    .setFooter({
-      text: `${serverName} • Case #${caseCode} Private Verification`
-    })
+    .setFooter({ text: `Code valid for ${vars.expiryDuration} • Thread auto-closes on expiration` })
     .setTimestamp();
-
-  return {
-    embeds: [embed],
-    components: []
-  };
 }
 
 /**
- * Creates the Staff Review Queue & Permanent Audit Card posted automatically
- * in the private Staff Review Channel (e.g. #verify-reviews).
+ * Completion (Approved) embed posted in the private thread.
  */
-export function createStaffReviewCardPayload({
-  guild,
-  threadId,
-  caseCode = '0001',
-  userId,
-  userTag,
-  displayName,
-  status = 'pending',
-  claimedBy = null,
-  reviewedBy = null,
-  grantedRoles = [],
-  removedRoles = [],
-  lastReason = '',
-  lastSubmissionUrl = ''
-}) {
-  const config = configStore.get();
-  const serverName = config.serverName || guild?.name || 'Server';
-  const guildId = guild?.id || '@me';
-  const threadJumpUrl = `https://discord.com/channels/${guildId}/${threadId}`;
-  const userLabel = displayName || userTag || userId;
+export function buildVerificationApprovedEmbed({ member, profile, formattedNickname, assignedClassRole, channelName, config }) {
+  const vars = {
+    server: config.serverName || 'Asia Fregion',
+    targetServer: profile.serverName || config.verifyTargetServer || 'Fregion',
+    faction: profile.raceName || config.verifyTargetFaction || 'Elyos',
+    minCp: Number(config.verifyMinCombatPower ?? 120000),
+    user: `<@${member.id}>`,
+    ign: profile.characterName,
+    legion: profile.legionName || 'None',
+    className: profile.className || 'Unknown',
+    level: profile.level || 0,
+    cp: profile.combatPower || 0,
+    nickname: formattedNickname || profile.characterName,
+    channel: channelName || 'user-verify'
+  };
 
-  // 1. APPROVED — Permanent Green Audit Log Card
-  if (status === 'approved') {
-    const roleParts = [];
-    if (grantedRoles.length > 0) {
-      roleParts.push(`Granted: ${grantedRoles.map(r => `\`${r}\``).join(', ')}`);
-    }
-    if (removedRoles.length > 0) {
-      roleParts.push(`Removed: ${removedRoles.map(r => `\`${r}\``).join(', ')}`);
-    }
-
-    const embed = new EmbedBuilder()
-      .setColor(0x2ecc71)
-      .setTitle(`Case #${caseCode} — Verification Approved`)
-      .addFields(
-        { name: 'Case ID', value: `\`#${caseCode}\``, inline: true },
-        { name: 'Applicant', value: `<@${userId}> (\`${userLabel}\`)`, inline: true },
-        { name: 'Approved By', value: reviewedBy ? `<@${reviewedBy}>` : 'Staff Reviewer', inline: true },
-        {
-          name: 'Roles Updated',
-          value: roleParts.length > 0 ? roleParts.join(' • ') : 'Verified access unlocked',
-          inline: true
-        },
-        { name: 'Final Status', value: 'Approved & Thread Archived', inline: true }
-      )
-      .setFooter({ text: `${serverName} • Case #${caseCode} Approved` })
-      .setTimestamp();
-
-    const archiveRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setLabel('View Archived Thread')
-        .setStyle(ButtonStyle.Link)
-        .setURL(threadJumpUrl)
-    );
-
-    return {
-      embeds: [embed],
-      components: [archiveRow]
-    };
-  }
-
-  // 2. REJECTED — Permanent Red Audit Log Card
-  if (status === 'rejected') {
-    const embed = new EmbedBuilder()
-      .setColor(0xe74c3c)
-      .setTitle(`Case #${caseCode} — Verification Declined`)
-      .addFields(
-        { name: 'Case ID', value: `\`#${caseCode}\``, inline: true },
-        { name: 'Applicant', value: `<@${userId}> (\`${userLabel}\`)`, inline: true },
-        { name: 'Declined By', value: reviewedBy ? `<@${reviewedBy}>` : 'Staff Reviewer', inline: true },
-        {
-          name: 'Rejection Reason',
-          value: `> ${String(lastReason || 'No reason provided.').slice(0, 900).replace(/\n/g, '\n> ')}`,
-          inline: false
-        },
-        { name: 'Final Status', value: 'Rejected & Thread Archived', inline: true }
-      )
-      .setFooter({ text: `${serverName} • Case #${caseCode} Closed` })
-      .setTimestamp();
-
-    const archiveRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setLabel('View Archived Thread')
-        .setStyle(ButtonStyle.Link)
-        .setURL(threadJumpUrl)
-    );
-
-    return {
-      embeds: [embed],
-      components: [archiveRow]
-    };
-  }
-
-  // 3. CLOSED (APPLICANT LEFT SERVER) — Permanent Slate Audit Log Card
-  if (status === 'closed_left') {
-    const embed = new EmbedBuilder()
-      .setColor(0x95a5a6)
-      .setTitle(`Case #${caseCode} — Closed (Applicant Left)`)
-      .addFields(
-        { name: 'Case ID', value: `\`#${caseCode}\``, inline: true },
-        { name: 'Applicant', value: `<@${userId}> (\`${userLabel}\`)`, inline: true },
-        { name: 'Closed By', value: reviewedBy ? `<@${reviewedBy}>` : 'Staff Reviewer', inline: true },
-        { name: 'Final Status', value: 'Applicant left the server — Thread archived', inline: false }
-      )
-      .setFooter({ text: `${serverName} • Case #${caseCode} Closed` })
-      .setTimestamp();
-
-    const archiveRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setLabel('View Archived Thread')
-        .setStyle(ButtonStyle.Link)
-        .setURL(threadJumpUrl)
-    );
-
-    return {
-      embeds: [embed],
-      components: [archiveRow]
-    };
-  }
-
-  // 4. ACTIVE QUEUE CARD (pending | submitted | reupload_requested)
-  let cardColor = 0x00d2ff;
-  let queueStatusValue = 'Opened — Waiting for video upload';
-
-  if (status === 'reupload_requested') {
-    cardColor = 0xf39c12;
-    queueStatusValue = reviewedBy
-      ? `Re-upload Requested by <@${reviewedBy}>`
-      : 'Re-upload Requested — Waiting for updated video';
-  } else if (status === 'submitted') {
-    cardColor = 0x5865F2;
-    queueStatusValue = lastSubmissionUrl
-      ? `Submission Posted — [Jump to Recording](${lastSubmissionUrl})`
-      : 'Submission Posted — Ready for Review';
-  } else if (claimedBy) {
-    cardColor = 0x5865F2;
-  }
-
-  const fields = [
-    { name: 'Case ID', value: `\`#${caseCode}\``, inline: true },
-    { name: 'Applicant', value: `<@${userId}> (\`${userLabel}\`)`, inline: true },
-    { name: 'Private Thread', value: `<#${threadId}>`, inline: true },
-    {
-      name: 'Claimed By',
-      value: claimedBy ? `Claimed by <@${claimedBy}>` : 'Unclaimed — Available',
-      inline: true
-    },
-    { name: 'Queue Status', value: queueStatusValue, inline: true }
-  ];
-
-  if (lastReason && status === 'reupload_requested') {
-    fields.push({
-      name: 'Latest Reviewer Note',
-      value: `> ${String(lastReason).slice(0, 900).replace(/\n/g, '\n> ')}`,
-      inline: false
-    });
+  const title = applyVerifyPlaceholders(config.userVerifySuccessTitle || 'Verification Approved', vars);
+  let desc = applyVerifyPlaceholders(config.userVerifySuccessContent || DEFAULT_CONFIG.userVerifySuccessContent, vars).trim()
+    || `Character \`${profile.characterName}\` verified!`;
+  if (assignedClassRole) {
+    desc += `\n\n**Class Role Assigned:** <@&${assignedClassRole.id}>`;
   }
 
   const embed = new EmbedBuilder()
-    .setColor(cardColor)
-    .setTitle(`Case #${caseCode} — Video Verification Queue`)
-    .addFields(fields)
-    .setFooter({
-      text: `${serverName} • Claim a case before reviewing to prevent duplicate actions`
-    })
+    .setColor(0x2ECC71)
+    .setTitle(title.slice(0, 256))
+    .setDescription(desc.slice(0, 4096))
     .setTimestamp();
 
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_claim_${threadId}_${userId}`)
-      .setLabel(claimedBy ? 'Unclaim' : 'Claim Case')
-      .setStyle(claimedBy ? ButtonStyle.Secondary : ButtonStyle.Primary),
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_approve_${threadId}_${userId}`)
-      .setLabel('Approve')
-      .setStyle(ButtonStyle.Success),
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_reupload_${threadId}_${userId}`)
-      .setLabel('Request Re-upload')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_reject_${threadId}_${userId}`)
-      .setLabel('Reject & Close')
-      .setStyle(ButtonStyle.Danger),
-    new ButtonBuilder()
-      .setLabel('Open Thread')
-      .setStyle(ButtonStyle.Link)
-      .setURL(lastSubmissionUrl || threadJumpUrl)
-  );
-
-  return {
-    embeds: [embed],
-    components: [row]
-  };
+  if (profile.profileImage) {
+    embed.setThumbnail(profile.profileImage);
+  }
+  return embed;
 }
 
 /**
- * Creates the hidden ("Only you can see this") Ephemeral Reviewer Panel
- * summoned inside a verification thread via /review or Right-Click -> Apps -> Review Verification.
+ * Below-CP (Friendly Newbie Hold) embed posted in the private thread.
  */
-export function createEphemeralReviewerPanelPayload({
-  threadId,
-  caseCode = '0001',
-  userId,
-  userTag,
-  displayName,
-  claimedBy = null,
-  statusText = 'Pending Review',
-  targetMessageUrl = '',
-  embedColor = 0x5865F2,
-  disableButtons = false
-}) {
-  const userLabel = displayName || userTag || userId;
-  const lines = [
-    `**Applicant:** <@${userId}> (\`${userLabel}\`)`,
-    `**Claimed By:** ${claimedBy ? `<@${claimedBy}>` : 'Unclaimed — Available'}`,
-    `**Case Status:** ${statusText}`
-  ];
+export function buildBelowCpHoldEmbed({ member, profile, channelName, newbieRole, config }) {
+  const vars = {
+    server: config.serverName || 'Asia Fregion',
+    targetServer: profile.serverName || config.verifyTargetServer || 'Fregion',
+    faction: profile.raceName || config.verifyTargetFaction || 'Elyos',
+    minCp: Number(config.verifyMinCombatPower ?? 120000),
+    user: `<@${member.id}>`,
+    ign: profile.characterName,
+    legion: profile.legionName || 'None',
+    className: profile.className || 'Unknown',
+    level: profile.level || 0,
+    cp: profile.combatPower || 0,
+    channel: channelName || 'user-verify'
+  };
 
-  if (targetMessageUrl) {
-    lines.push(`**Selected Submission:** [Jump to Message](${targetMessageUrl})`);
+  const title = applyVerifyPlaceholders(
+    config.userVerifyBelowCpTitle || 'Character Confirmed — Combat Power Below Requirement',
+    vars
+  );
+  let desc = applyVerifyPlaceholders(config.userVerifyBelowCpContent || DEFAULT_CONFIG.userVerifyBelowCpContent, vars).trim()
+    || `Character \`${profile.characterName}\` confirmed on ${vars.targetServer}, currently below required Combat Power.`;
+  if (newbieRole) {
+    desc += `\n\n**Starter Role Granted:** <@&${newbieRole.id}>`;
   }
 
-  lines.push(
-    disableButtons
-      ? '\n*This verification case has already been finalized.*'
-      : '\n*Choose an action below — these controls are **invisible** to the applicant:*'
-  );
-
-  const embed = new EmbedBuilder()
-    .setColor(embedColor)
-    .setTitle(`Reviewer Controls — Case #${caseCode}`)
-    .setDescription(lines.join('\n'))
-    .setFooter({
-      text: `Hidden Reviewer Panel • Only visible to you`
-    })
+  return new EmbedBuilder()
+    .setColor(0xF59E0B)
+    .setTitle(title.slice(0, 256))
+    .setDescription(desc.slice(0, 4096))
     .setTimestamp();
-
-  const idSegment = threadId ? `${threadId}_${userId}` : userId;
-
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_claim_${idSegment}`)
-      .setLabel(claimedBy ? 'Unclaim' : 'Claim Case')
-      .setStyle(claimedBy ? ButtonStyle.Secondary : ButtonStyle.Primary)
-      .setDisabled(disableButtons),
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_approve_${idSegment}`)
-      .setLabel('Approve')
-      .setStyle(ButtonStyle.Success)
-      .setDisabled(disableButtons),
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_reupload_${idSegment}`)
-      .setLabel('Request Re-upload')
-      .setStyle(ButtonStyle.Secondary)
-      .setDisabled(disableButtons),
-    new ButtonBuilder()
-      .setCustomId(`btn_vthread_reject_${idSegment}`)
-      .setLabel('Reject & Close')
-      .setStyle(ButtonStyle.Danger)
-      .setDisabled(disableButtons)
-  );
-
-  return {
-    embeds: [embed],
-    components: [row]
-  };
 }
 
 /**
- * Builds the Reviewer reason prompt modal for either "Request Re-upload" or "Reject & Close".
+ * Failure / Retry embed posted in the private thread.
  */
-export function createReviewerReasonModal({ mode, threadId, userId }) {
-  const isReupload = mode === 'reupload';
-  const idSegment = threadId ? `${threadId}_${userId}` : userId;
-  const modal = new ModalBuilder()
-    .setCustomId(`modal_vthread_${mode}_${idSegment}`)
-    .setTitle(isReupload ? 'Request New Recording' : 'Reject & Close Verification');
+export function buildVerificationFailedEmbed({ reason, code, config }) {
+  const vars = {
+    server: config.serverName || 'Asia Fregion',
+    targetServer: config.verifyTargetServer || 'Fregion',
+    faction: config.verifyTargetFaction || 'Elyos',
+    minCp: Number(config.verifyMinCombatPower ?? 120000),
+    code: code || '',
+    reason: reason || 'Verification could not be completed.'
+  };
 
-  const reasonInput = new TextInputBuilder()
-    .setCustomId('input_vthread_reason')
-    .setLabel(
-      isReupload
-        ? 'What should the user fix or re-record?'
-        : 'Reason for rejecting this verification'
-    )
-    .setPlaceholder(
-      isReupload
-        ? 'e.g., Please clearly show your character select screen and server name in the recording.'
-        : 'e.g., Recording does not match server/character requirements.'
-    )
-    .setStyle(TextInputStyle.Paragraph)
-    .setMinLength(3)
-    .setMaxLength(800)
-    .setRequired(true);
+  const title = applyVerifyPlaceholders(
+    config.userVerifyFailTitle || 'Verification Could Not Be Completed',
+    vars
+  );
+  const desc = applyVerifyPlaceholders(config.userVerifyFailContent || DEFAULT_CONFIG.userVerifyFailContent, vars).trim()
+    || `Verification failed: ${vars.reason}`;
 
-  modal.addComponents(new ActionRowBuilder().addComponents(reasonInput));
-  return modal;
+  return new EmbedBuilder()
+    .setColor(0xEF4444)
+    .setTitle(title.slice(0, 256))
+    .setDescription(desc.slice(0, 4096))
+    .setTimestamp();
 }
 
+/**
+ * Staff Channel Audit / Manual Override Embed.
+ */
+export function buildStaffAuditPayload({
+  caseCode = '0000',
+  member,
+  profile = null,
+  status = 'approved', // 'approved' | 'override' | 'below_cp' | 'failed' | 'switched' | 'promoted'
+  formattedNickname = '',
+  overriddenBy = null,
+  reason = '',
+  previousIgn = '',
+  threadId = '',
+  guildId = ''
+}) {
+  const colorMap = {
+    approved: 0x2ECC71,
+    promoted: 0x2ECC71,
+    override: 0x337FD5,
+    switched: 0x00D2FF,
+    below_cp: 0xF59E0B,
+    failed: 0xEF4444
+  };
+  const titleMap = {
+    approved: `Case #${caseCode} — Auto-Approved`,
+    promoted: `Auto-Promoted via Sync Profile`,
+    override: `Manual Override Approved`,
+    switched: `Case #${caseCode} — Main Character Switched`,
+    below_cp: `Case #${caseCode} — Below CP (Newbie Hold)`,
+    failed: `Case #${caseCode} — Verification Failed`
+  };
+
+  const embed = new EmbedBuilder()
+    .setColor(colorMap[status] || 0x337FD5)
+    .setTitle(titleMap[status] || `Verification Log — #${caseCode}`)
+    .addFields(
+      { name: 'Discord Member', value: `<@${member.id}> (${member.user?.tag || member.id})`, inline: true }
+    )
+    .setTimestamp();
+
+  if (profile?.characterName) {
+    embed.addFields(
+      { name: 'Character', value: `\`${profile.characterName}\` (Lv. ${profile.level || '?'} ${profile.className || '?'})`, inline: true },
+      { name: 'Combat Power', value: `\`${Number(profile.combatPower || 0).toLocaleString('en-US')}\``, inline: true },
+      { name: 'Server / Faction', value: `${profile.serverName || '?'} (${profile.raceName || '?'})`, inline: true },
+      { name: 'Legion', value: profile.legionName ? `\`${profile.legionName}\`` : 'None', inline: true }
+    );
+  }
+
+  if (previousIgn) {
+    embed.addFields({ name: 'Character Switch', value: `\`${previousIgn}\` → \`${profile?.characterName || '?'}\``, inline: true });
+  }
+  if (formattedNickname) {
+    embed.addFields({ name: 'Nickname Applied', value: `\`${formattedNickname}\``, inline: true });
+  }
+  if (overriddenBy) {
+    embed.addFields({ name: 'Overridden By', value: `<@${overriddenBy.id}> (${overriddenBy.tag})`, inline: true });
+  }
+  if (reason) {
+    embed.addFields({ name: 'Details / Reason', value: String(reason).slice(0, 1000), inline: false });
+  }
+  if (threadId && guildId) {
+    embed.addFields({ name: 'Thread', value: `https://discord.com/channels/${guildId}/${threadId}`, inline: false });
+  }
+
+  const components = [];
+  if (status === 'below_cp' || status === 'failed') {
+    const overrideBtn = new ButtonBuilder()
+      .setCustomId(`${BTN_OVERRIDE_PREFIX}${member.id}:${threadId || 'none'}`)
+      .setLabel('Manual Override Approve')
+      .setStyle(ButtonStyle.Success);
+    components.push(new ActionRowBuilder().addComponents(overrideBtn));
+  }
+
+  return { embeds: [embed], components };
+}

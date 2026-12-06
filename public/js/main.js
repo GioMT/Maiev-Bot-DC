@@ -3,14 +3,14 @@
  */
 import { state, syncCachedConfig } from './state.js?v=7.6';
 import { refreshIcons, showToast } from './utils.js?v=7.6';
-import { saveAllConfiguration, flushPendingAutoSaveOnUnload } from './api.js?v=7.6';
+import { saveAllConfiguration, flushPendingAutoSaveOnUnload } from './api.js?v=8.2';
 import {
   setupTabs,
   renderHeaderTelemetry,
   renderRoleDropdowns,
   renderChannelDropdowns,
   setupServerNameEditing
-} from './tabs/header-telemetry.js?v=8.0';
+} from './tabs/header-telemetry.js?v=8.2';
 import { renderRulesEditor, setupRulesTabListeners } from './tabs/rules-tab.js?v=7.6';
 import {
   renderVerifyEditor,
@@ -19,8 +19,9 @@ import {
 } from './tabs/verify-tab.js?v=7.6';
 import {
   renderUserVerifyEditor,
+  fetchVerifiedRegistry,
   setupUserVerifyTabListeners
-} from './tabs/user-verify-tab.js?v=7.6';
+} from './tabs/user-verify-tab.js?v=8.2';
 import {
   renderWelcomeAnnouncementEditor,
   setupWelcomeTabListeners
@@ -83,6 +84,7 @@ export async function fetchServerState() {
 
     fetchMembers();
     fetchModerationState();
+    fetchVerifiedRegistry();
     fetchBossTimerState();
     fetchAlertsState();
     refreshIcons();

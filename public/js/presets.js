@@ -33,25 +33,69 @@ To proceed, please register your **AION 2 In-Game Name (IGN)**:
 };
 
 export const DEFAULT_USER_VERIFY_TEMPLATE = {
-  title: 'Video Verification — Become Trusted',
-  content: `Welcome to **{server}** Video Verification!
+  title: 'AION 2 Character Verification — Asia / Fregion',
+  content: `Welcome to **{server}**. To protect our faction's discussions and strategy channels, all members must verify ownership of an active **{faction} — {targetServer}** character.
 
-To receive your **Verified / Trusted** status, please submit a short screen recording matching the reference video attached to this post:
+**Requirements**
+• Server: **Asia — {targetServer} ({faction})**
+• Minimum Combat Power: **{minCp} CP**
+• Your NCSoft character profile must be set to **Public** during verification.
 
-**How to Verify:**
-1. Watch the reference video above/below to see what needs to be shown.
-2. Click the **"Start Video Verification"** button below.
-3. Maiev will open a **Private Thread** visible only to you, Server Administrators, and appointed Reviewers.
-4. Upload your screen recording inside your private thread and wait for a Reviewer to approve it!`,
-  footer: '{server} • Private Thread Verification',
-  buttonLabel: 'Start Video Verification',
-  threadTitle: 'Case #{case} — Private Verification ({user})',
-  threadContent: `Hello {user}! This private thread is only visible to you, Server Administrators, and our Verification Reviewers ({reviewers}).
+**How to Verify**
+1. Watch the short tutorial video attached above.
+2. Click **Verify Character** below to open a private verification thread and receive your unique 1-time code (e.g. \`MAIEV-7391\`).
+3. In AION 2, open **Snapshot Mode** on your **{targetServer} ({faction})** character and make sure **Customization Info is ENABLED** *(crucial — Style Shop upload will not work without this enabled)*.
+4. Take a snapshot and upload it to the Style Shop — \`aion2.plaync.com/en-us/styleshop/mine\` -> **"Register My Style"** with your 1-time code (e.g. \`MAIEV-7391\`) in the **title**.
+5. Open your uploaded post on \`aion2.plaync.com/en-us/styleshop/mine\`, select the style you registered, copy the **Style Shop link**, and paste it into your private thread before the timer expires.
 
-**Next Step:**
-Please upload your **screen recording video** directly into this thread matching the reference guide in **#{channel}**.
+**What to Expect**
+• **On Approval:** Verification completes automatically in a few seconds. You will receive your **Verified** role and matching **Class** role, your Discord nickname will be updated to match your character and Legion, and you may delete your temporary Style Shop post immediately.
+• **If Below {minCp} CP (New Players):** You will **not** be punished or blocked. Your character ownership is saved, and once you reach **{minCp} CP** you can simply click **Sync Profile** below to upgrade automatically—no need to repeat the Style Shop step.
+• **If Verification Fails:** Maiev will explain the exact reason (missing code, private profile, wrong server, or wrong faction) so you can fix it and try again.
+• **Already Verified?** Click **Sync Profile** anytime if you join, leave, or switch Legions to update your server nickname immediately. Your profile also auto-syncs every 24 hours.`,
+  footer: 'Automated NCSoft Verification • One character per Discord account',
+  buttonLabel: 'Verify Character',
+  syncButtonLabel: 'Sync Profile',
+  threadTitle: 'Case #{case} — Character Verification ({user})',
+  threadContent: `Hello {user}, this private thread is only visible to you and Server Staff.
 
-*Once reviewed, a Reviewer will approve your submission (granting your Verified role and archiving this thread) or let you know if any changes are needed.*`
+**Your 1-Time Verification Code:** \`{code}\`
+**Session Expires:** {expiry}
+
+**Next Steps:**
+1. In AION 2, open **Snapshot Mode** on your **{targetServer} ({faction})** character and make sure **Customization Info is ENABLED** *(crucial — Style Shop upload will not work without this enabled)*.
+2. Take a snapshot and upload it to the Style Shop — \`aion2.plaync.com/en-us/styleshop/mine\` -> **"Register My Style"** with **\`{code}\`** in the **title**.
+3. Open your uploaded post on \`aion2.plaync.com/en-us/styleshop/mine\`, select the style you registered, copy the **Style Shop link**, and paste it directly into this thread before the timer expires.
+
+*If you are already verified and switching main characters, completing this verification will automatically replace your previously linked character.*`,
+  successTitle: 'Verification Approved',
+  successContent: `Welcome to **{server}**, {user}! Your character has been verified directly via NCSoft.
+
+• **Character:** \`{ign}\` (Lv. {level} {class})
+• **Server / Faction:** {targetServer} ({faction})
+• **Legion:** \`{legion}\`
+• **Combat Power:** \`{cp}\`
+• **Discord Nickname:** \`{nickname}\`
+
+You may now delete your temporary Style Shop preset. Click **Sync Profile** in **#{channel}** anytime if your Legion changes. This thread will now be archived.`,
+  belowCpTitle: 'Character Confirmed — Combat Power Below Requirement',
+  belowCpContent: `Your character **\`{ign}\`** has been confirmed on **Asia — {targetServer} ({faction})**, but your current Combat Power (**\`{cp}\`**) is below the **\`{minCp}\`** requirement for full Verified access.
+
+**What Happens Next:**
+• Your character ownership is now saved to your Discord account.
+• Keep leveling and gearing up — once you reach **\`{minCp} CP\`**, return to **#{channel}** and click **Sync Profile** to unlock full Verified access automatically (no need to repeat the Style Shop step).
+• If an appointed Commander or Officer vouches for you, Staff may manually approve your verification.`,
+  failTitle: 'Verification Could Not Be Completed',
+  failContent: `We could not verify your submission for the following reason:
+> **{reason}**
+
+**How to Fix:**
+• Make sure **\`{code}\`** is in the **title** of your Style Shop post.
+• Ensure **Customization Info** was enabled in Snapshot Mode before uploading.
+• Confirm you pasted an official \`aion2.plaync.com\` Style Shop link from **Asia — {targetServer} ({faction})**.
+• Ensure your NCSoft character profile is set to **Public** temporarily.
+
+You can paste a corrected link directly in this thread before it expires.`
 };
 
 export const DEFAULT_WELCOME_TEMPLATE = {

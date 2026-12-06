@@ -71,26 +71,81 @@ export const DEFAULT_CONFIG = {
   userVerifyReviewerRoleIds: [],
   userVerifyRolesToAdd: [],
   userVerifyRolesToRemove: [],
-  userVerifyButtonLabel: 'Start Video Verification',
-  userVerifyTitle: 'Video Verification — Become Trusted',
+  verifyNewbieRoleId: '',
+  verifyTargetRegion: 'as',
+  verifyTargetServer: 'Fregion',
+  verifyTargetFaction: 'Elyos',
+  verifyMinCombatPower: 120000,
+  verifyThreadExpiryValue: 30,
+  verifyThreadExpiryUnit: 'minutes',
+  verifyNicknameWithLegion: '{ign} [{legion}]',
+  verifyNicknameNoLegion: '{ign}',
+  verifyAutoAssignClassRole: true,
+  verifyAutoResync24h: true,
+  verifySwitchCooldownHours: 24,
+  userVerifyButtonLabel: 'Verify Character',
+  userVerifySyncButtonLabel: 'Sync Profile',
+  userVerifyTitle: 'AION 2 Character Verification — Asia / Fregion',
   userVerifyContent: (
-    'Welcome to **{server}** Video Verification!\n\n' +
-    'To receive your **Verified / Trusted** status, please submit a short screen recording matching the reference video attached to this post:\n\n' +
-    '**How to Verify:**\n' +
-    '1. Watch the reference video above/below to see what needs to be shown.\n' +
-    '2. Click the **"Start Video Verification"** button below.\n' +
-    '3. Maiev will open a **Private Thread** visible only to you, Server Administrators, and appointed Reviewers.\n' +
-    '4. Upload your screen recording inside your private thread and wait for a Reviewer to approve it!'
+    'Welcome to **{server}**. To protect our faction\'s discussions and strategy channels, all members must verify ownership of an active **{faction} — {targetServer}** character.\n\n' +
+    '**Requirements**\n' +
+    '• Server: **Asia — {targetServer} ({faction})**\n' +
+    '• Minimum Combat Power: **{minCp} CP**\n' +
+    '• Your NCSoft character profile must be set to **Public** during verification.\n\n' +
+    '**How to Verify**\n' +
+    '1. Watch the short tutorial video attached above.\n' +
+    '2. Click **Verify Character** below to open a private verification thread and receive your unique 1-time code (e.g. `MAIEV-7391`).\n' +
+    '3. In AION 2, open **Snapshot Mode** on your **{targetServer} ({faction})** character and make sure **Customization Info is ENABLED** *(crucial — Style Shop upload will not work without this enabled)*.\n' +
+    '4. Take a snapshot and upload it to the Style Shop — `aion2.plaync.com/en-us/styleshop/mine` -> **"Register My Style"** with your 1-time code (e.g. `MAIEV-7391`) in the **title**.\n' +
+    '5. Open your uploaded post on `aion2.plaync.com/en-us/styleshop/mine`, select the style you registered, copy the **Style Shop link**, and paste it into your private thread before the timer expires.\n\n' +
+    '**What to Expect**\n' +
+    '• **On Approval:** Verification completes automatically in a few seconds. You will receive your **Verified** role and matching **Class** role, your Discord nickname will be updated to match your character and Legion, and you may delete your temporary Style Shop post immediately.\n' +
+    '• **If Below {minCp} CP (New Players):** You will **not** be punished or blocked. Your character ownership is saved, and once you reach **{minCp} CP** you can simply click **Sync Profile** below to upgrade automatically—no need to repeat the Style Shop step.\n' +
+    '• **If Verification Fails:** Maiev will explain the exact reason (missing code, private profile, wrong server, or wrong faction) so you can fix it and try again.\n' +
+    '• **Already Verified?** Click **Sync Profile** anytime if you join, leave, or switch Legions to update your server nickname immediately. Your profile also auto-syncs every 24 hours.'
   ),
-  userVerifyFooter: '{server} • Private Thread Verification',
+  userVerifyFooter: 'Automated NCSoft Verification • One character per Discord account',
   userVerifyVideoUrl: '',
   userVerifyUploadedVideo: '',
-  userVerifyThreadTitle: 'Case #{case} — Private Verification ({user})',
+  userVerifyThreadTitle: 'Case #{case} — Character Verification ({user})',
   userVerifyThreadContent: (
-    'Hello {user}! This private thread is only visible to you, Server Administrators, and our Verification Reviewers ({reviewers}).\n\n' +
-    '**Next Step:**\n' +
-    'Please upload your **screen recording video** directly into this thread matching the reference guide in **#{channel}**.\n\n' +
-    '*Once reviewed, a Reviewer will approve your submission (granting your Verified role and archiving this thread) or let you know if any changes are needed.*'
+    'Hello {user}, this private thread is only visible to you and Server Staff.\n\n' +
+    '**Your 1-Time Verification Code:** `{code}`\n' +
+    '**Session Expires:** {expiry}\n\n' +
+    '**Next Steps:**\n' +
+    '1. In AION 2, open **Snapshot Mode** on your **{targetServer} ({faction})** character and make sure **Customization Info is ENABLED** *(crucial — Style Shop upload will not work without this enabled)*.\n' +
+    '2. Take a snapshot and upload it to the Style Shop — `aion2.plaync.com/en-us/styleshop/mine` -> **"Register My Style"** with **`{code}`** in the **title**.\n' +
+    '3. Open your uploaded post on `aion2.plaync.com/en-us/styleshop/mine`, select the style you registered, copy the **Style Shop link**, and paste it directly into this thread before the timer expires.\n\n' +
+    '*If you are already verified and switching main characters, completing this verification will automatically replace your previously linked character.*'
+  ),
+  userVerifySuccessTitle: 'Verification Approved',
+  userVerifySuccessContent: (
+    'Welcome to **{server}**, {user}! Your character has been verified directly via NCSoft.\n\n' +
+    '• **Character:** `{ign}` (Lv. {level} {class})\n' +
+    '• **Server / Faction:** {targetServer} ({faction})\n' +
+    '• **Legion:** `{legion}`\n' +
+    '• **Combat Power:** `{cp}`\n' +
+    '• **Discord Nickname:** `{nickname}`\n\n' +
+    'You may now delete your temporary Style Shop preset. Click **Sync Profile** in **#{channel}** anytime if your Legion changes. This thread will now be archived.'
+  ),
+  userVerifyBelowCpTitle: 'Character Confirmed — Combat Power Below Requirement',
+  userVerifyBelowCpContent: (
+    'Your character **`{ign}`** has been confirmed on **Asia — {targetServer} ({faction})**, but your current Combat Power (**`{cp}`**) is below the **`{minCp}`** requirement for full Verified access.\n\n' +
+    '**What Happens Next:**\n' +
+    '• Your character ownership is now saved to your Discord account.\n' +
+    '• Keep leveling and gearing up — once you reach **`{minCp} CP`**, return to **#{channel}** and click **Sync Profile** to unlock full Verified access automatically (no need to repeat the Style Shop step).\n' +
+    '• If an appointed Commander or Officer vouches for you, Staff may manually approve your verification.'
+  ),
+  userVerifyFailTitle: 'Verification Could Not Be Completed',
+  userVerifyFailContent: (
+    'We could not verify your submission for the following reason:\n' +
+    '> **{reason}**\n\n' +
+    '**How to Fix:**\n' +
+    '• Make sure **`{code}`** is in the **title** of your Style Shop post.\n' +
+    '• Ensure **Customization Info** was enabled in Snapshot Mode before uploading.\n' +
+    '• Confirm you pasted an official `aion2.plaync.com` Style Shop link from **Asia — {targetServer} ({faction})**.\n' +
+    '• Ensure your NCSoft character profile is set to **Public** temporarily.\n\n' +
+    'You can paste a corrected link directly in this thread before it expires.'
   )
 };
 
