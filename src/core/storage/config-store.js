@@ -193,6 +193,44 @@ function buildSeedConfig() {
 const seedConfig = buildSeedConfig();
 const store = new JsonStore(RUNTIME_CONFIG_FILE, seedConfig);
 
+// One-time auto-migration: replace legacy "screen recording" video-verify instructions
+// in config.runtime.json with the new AION 2 Style Shop + Snapshot Mode defaults,
+// while preserving all saved channels, roles, and uploaded tutorial video.
+(() => {
+  const current = store.get();
+  if (Number(current.verifyTemplateVersion || 0) >= 2) return;
+
+  const mainText = String(current.userVerifyContent || '');
+  const threadText = String(current.userVerifyThreadContent || '');
+  const looksLegacyVideoVerify = (
+    /screen recording/i.test(mainText) ||
+    /screen recording/i.test(threadText) ||
+    /^video verification/i.test(String(current.userVerifyTitle || '').trim())
+  ) && !/styleshop/i.test(mainText);
+
+  if (looksLegacyVideoVerify) {
+    store.update({
+      verifyTemplateVersion: 2,
+      userVerifyTitle: DEFAULT_CONFIG.userVerifyTitle,
+      userVerifyContent: DEFAULT_CONFIG.userVerifyContent,
+      userVerifyFooter: DEFAULT_CONFIG.userVerifyFooter,
+      userVerifyButtonLabel: DEFAULT_CONFIG.userVerifyButtonLabel,
+      userVerifySyncButtonLabel: DEFAULT_CONFIG.userVerifySyncButtonLabel,
+      userVerifyThreadTitle: DEFAULT_CONFIG.userVerifyThreadTitle,
+      userVerifyThreadContent: DEFAULT_CONFIG.userVerifyThreadContent,
+      userVerifySuccessTitle: DEFAULT_CONFIG.userVerifySuccessTitle,
+      userVerifySuccessContent: DEFAULT_CONFIG.userVerifySuccessContent,
+      userVerifyBelowCpTitle: DEFAULT_CONFIG.userVerifyBelowCpTitle,
+      userVerifyBelowCpContent: DEFAULT_CONFIG.userVerifyBelowCpContent,
+      userVerifyFailTitle: DEFAULT_CONFIG.userVerifyFailTitle,
+      userVerifyFailContent: DEFAULT_CONFIG.userVerifyFailContent
+    });
+    console.log('🔄 [ConfigStore] Migrated legacy Video Verification embed texts to AION 2 Style Shop verification defaults.');
+  } else {
+    store.update({ verifyTemplateVersion: 2 });
+  }
+})();
+
 // Persist initial runtime snapshot if existing Video Verify settings or uploaded video were found on disk
 const hasExistingUserVerifySettings = Boolean(
   seedConfig.userVerifyUploadedVideo ||
